@@ -203,7 +203,7 @@
       '<h2 id="join-title" class="display">' + esc(J.summary) + "</h2>" +
       '<p class="lead">' + val(J.target) + "</p>" +
       '<ol class="steps">' + (J.steps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
-      '<div class="join-actions"><a class="btn btn-primary" href="join.html#apply">가입 신청</a></div></div>' +
+      '<div class="join-actions">' + N.puttBtn("join.html#apply", "가입 신청") + "</div></div>" +
       img("ball", "media media-wide") +
       "</div></section>";
 
