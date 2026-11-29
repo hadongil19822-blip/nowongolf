@@ -441,7 +441,7 @@
     [".section-head .text-link, .lead, .month, .venues > li, .record-list > li, .steps > li, .notice-box, .join-actions, .lp-quote, .lp-name, .lp-body > .text-link, .vacancy-line, .notice-list > li, .call-card, .cm-card, .cm-tiles > li, .cm-composer, .cm-gate, .card, .club, .officer, .values > li, .timeline > li, .join-list > div, .apply-box, .apply-copy > *, .profile-col, .profile-motto, .fact-row > div, .info-list > div, .meet-list > li, .rule-list > li, .intro, .greeting-text > *, .empty, .section-note, .sub-title, .map, .table tbody tr, .vacancy-list > li, .text-link.rv-solo", "rv"]
   ];
   /* ---------- 가입 신청 버튼: 골프공이 굴러가 홀에 들어갑니다 ----------
-     화면에 처음 보일 때 한 번, 마우스를 올릴 때, 누를 때 움직입니다.
+     버튼이 화면에 보이는 동안 약 4초마다 되풀이합니다. 마우스를 올리거나 누를 때도 움직입니다.
      누르면 공이 들어간 뒤(약 0.5초) 가입 신청 화면으로 넘어갑니다. */
   function puttBtn(href, label, extra) {
     return '<a class="btn btn-primary btn-putt' + (extra ? " " + extra : "") + '" href="' + esc(href) + '">' +
@@ -453,13 +453,19 @@
     if (reduce) return;
     (scope || document).querySelectorAll(".btn-putt").forEach(function (b) {
       if (b._putt) return;
-      var state = "ready", waiters = [], timers = [];
+      var state = "ready", waiters = [], timers = [], visible = false, leaving = false;
       function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
       function reset(quiet) {
         timers.forEach(clearTimeout); timers = []; waiters = [];
         b.classList.remove("is-putt", "is-fast", "is-tee");
         state = "ready";
         if (!quiet) { b.classList.add("is-tee"); later(function () { b.classList.remove("is-tee"); }, 420); }
+        loop(quiet ? 700 : 1300);
+      }
+      /* 화면에 보이는 동안 되풀이 */
+      function loop(wait) {
+        if (!visible || leaving) return;
+        later(function () { if (visible && !leaving && !document.hidden) putt(false); else loop(1000); }, wait);
       }
       function putt(fast, done) {
         if (state === "holed") { if (done) done(); return; }
@@ -476,23 +482,26 @@
           later(function () { reset(false); }, 1700);
         }, fast ? 520 : 1000);
       }
-      b._putt = { putt: putt, reset: reset };
+      b._putt = {
+        reset: function () { leaving = false; reset(true); },
+        show: function (on) {
+          var was = visible; visible = on;
+          if (on && !was && state === "ready") { timers.forEach(clearTimeout); timers = []; b.classList.remove("is-tee"); loop(700); }
+        }
+      };
       puttAll.push(b);
       b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") putt(false); });
       b.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || state === "holed") return;
         e.preventDefault();
+        leaving = true;
         putt(true, function () { root.location.href = b.href; });
       });
       if ("IntersectionObserver" in root) {
         if (!puttIO) {
           puttIO = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) {
-              if (!en.isIntersecting) return;
-              puttIO.unobserve(en.target);
-              setTimeout(function () { en.target._putt.putt(false); }, 700);
-            });
-          }, { threshold: 1 });
+            entries.forEach(function (en) { en.target._putt.show(en.isIntersecting); });
+          }, { threshold: 0.9 });
         }
         puttIO.observe(b);
       }
