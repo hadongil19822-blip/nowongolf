@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>running</title><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body data-page="community"><header id="site-header"></header><main id="main"></main><footer id="site-footer"></footer><pre id="out"></pre>
+<script src="../data/site-data.js"></script><script src="../assets/js/common.js"></script><script src="../assets/js/auth.js"></script><script src="../assets/js/community.js"></script>
+<script>
+(async function () {
+  var log = [], N = window.NWG, main = document.getElementById("main");
+  function ok(c, m) { log.push((c ? "PASS " : "FAIL ") + m); document.getElementById("out").textContent = log.join("\n"); }
+  window.addEventListener("error", function (e) { ok(false, "스크립트 오류: " + e.message); });
+  window.addEventListener("unhandledrejection", function (e) { ok(false, "처리 안 된 오류: " + (e.reason && e.reason.message || e.reason)); });
+  ok(true, "시작");
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  try {
+    localStorage.clear(); localStorage.setItem("nowongolf-proto-community-seeded", "1"); await wait(200);
+    var me = await N.auth.signup("parkgolf", "my golf 2027"); await N.community.addJoin(me.id);
+    N.community.renderPage(main); await wait(300);
+    main.querySelector('.cm-view[data-view=feed]').click(); await wait(300);
+    ok(main.querySelectorAll(".cm-card-join").length === 1, "가입 알림 글 1건");
+    // 큰 사진 만들어 올리기
+    var c = document.createElement("canvas"); c.width = 4000; c.height = 3000; var g = c.getContext("2d");
+    for (var i = 0; i < 400; i++) { g.fillStyle = "hsl(" + (i * 7 % 360) + ",60%,50%)"; g.fillRect(Math.random() * 4000, Math.random() * 3000, 400, 300); }
+    var blob = await new Promise(function (r) { c.toBlob(r, "image/png"); });
+    var file = new File([blob], "round.png", { type: "image/png" });
+    var form = main.querySelector(".cm-composer"), input = form.querySelector('input[type=file]');
+    var dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event("change"));
+    for (var k = 0; k < 40 && !main.querySelector(".cm-pick-size"); k++) await wait(150);
+    var size = (main.querySelector(".cm-pick-size") || {}).textContent || "";
+    ok(/→/.test(size), "사진 압축 표시: " + size);
+    form.text.value = "11월 월례회 스케치"; form.querySelector('button[type=submit]').click(); await wait(600);
+    var post = main.querySelector(".cm-card:not(.cm-card-join)");
+    ok(!!post && !!post.querySelector(".cm-photo img"), "글과 사진이 피드에 보임");
+    var im = post.querySelector(".cm-photo img"); await (im.decode ? im.decode().catch(function () {}) : wait(300));
+    ok(Math.max(im.naturalWidth, im.naturalHeight) === 1600, "저장된 사진 긴 변 1600px: " + im.naturalWidth + "x" + im.naturalHeight);
+    var saved = await fetch(im.src).then(function (r) { return r.blob(); });
+    ok(saved.type === "image/webp", "사진이 WebP로 저장됨: " + saved.type);
+    post.querySelector('[data-act=like]').click(); await wait(400);
+    post = main.querySelector(".cm-card:not(.cm-card-join)");
+    ok(post.querySelector('[data-act=like]').classList.contains("is-on") && /1/.test(post.querySelector('[data-act=like]').textContent), "좋아요 1");
+    var cf = post.querySelector(".cm-comment-form"); cf.text.value = "수고하셨습니다"; cf.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await wait(400);
+    post = main.querySelector(".cm-card:not(.cm-card-join)");
+    ok(post.querySelectorAll(".cm-comments li").length === 1, "댓글 1");
+    // 영상 압축
+    try {
+      var vc = document.createElement("canvas"); vc.width = 1280; vc.height = 720; var vg = vc.getContext("2d");
+      var rec = new MediaRecorder(vc.captureStream(30), { videoBitsPerSecond: 8000000 }), chunks = [];
+      rec.ondataavailable = function (e) { chunks.push(e.data); };
+      var stopped = new Promise(function (r) { rec.onstop = r; }); rec.start();
+      var t0 = performance.now(); while (performance.now() - t0 < 1500) { vg.fillStyle = "hsl(" + ((performance.now() / 3) % 360) + ",70%,50%)"; vg.fillRect(0, 0, 1280, 720); for (var j = 0; j < 60; j++) { vg.fillStyle = "hsl(" + (Math.random() * 360) + ",70%,50%)"; vg.fillRect(Math.random() * 1280, Math.random() * 720, 80, 80); } await wait(33); }
+      rec.stop(); await stopped;
+      var vfile = new File([new Blob(chunks, { type: "video/webm" })], "clip.webm", { type: "video/webm" });
+      var res = await N.community.compressVideo(vfile, function () {});
+      ok(res.kind === "video" && res.size > 0, "영상 처리: " + N.community.pure.bytes(res.origSize) + " → " + N.community.pure.bytes(res.size) + (res.note ? " (" + res.note + ")" : " (압축됨)"));
+    } catch (e) { ok(false, "영상 처리 오류: " + e.message); }
+    // 격자 보기 → 글 상세 창
+    main.querySelector('.cm-view[data-view=grid]').click(); await wait(400);
+    var cell = main.querySelector(".cm-grid .cm-cell");
+    ok(!!cell && !!cell.querySelector("img"), "격자에 사진 칸이 보임");
+    cell.click(); await wait(500);
+    var dlg = document.querySelector(".cm-modal .cm-detail");
+    ok(!!dlg && !!dlg.querySelector(".cm-slide img") && dlg.querySelectorAll(".cm-comments li").length === 1, "상세 창에 사진과 댓글이 보임");
+    dlg.querySelector('[data-act=like]').click(); await wait(400);
+    dlg = document.querySelector(".cm-modal .cm-detail");
+    ok(!!dlg && !dlg.querySelector('[data-act=like]').classList.contains("is-on"), "상세 창에서 좋아요 취소");
+    dlg.querySelector('[data-act=like]').click(); await wait(400);
+    document.querySelector(".cm-modal .cm-close").click(); await wait(200);
+    ok(!document.querySelector(".cm-modal"), "상세 창 닫힘");
+    // 프로필: 사진과 소개
+    history.replaceState(null, "", "?id=parkgolf");
+    N.community.renderProfile(main); await wait(400);
+    ok(main.querySelector(".pf-id").textContent === "parkgolf" && main.querySelectorAll(".pf-posts .cm-cell").length === 1, "프로필에 글 1개");
+    var pc = document.createElement("canvas"); pc.width = 1200; pc.height = 800; pc.getContext("2d").fillStyle = "#17603f"; pc.getContext("2d").fillRect(0, 0, 1200, 800);
+    var pblob = await new Promise(function (r) { pc.toBlob(r, "image/png"); });
+    var pin = main.querySelector(".pf-photo-btn input"), pdt = new DataTransfer(); pdt.items.add(new File([pblob], "me.png", { type: "image/png" })); pin.files = pdt.files; pin.dispatchEvent(new Event("change", { bubbles: true }));
+    for (var q = 0; q < 30 && !main.querySelector("img.pf-avatar"); q++) await wait(150);
+    var pim = main.querySelector("img.pf-avatar"); if (pim) await (pim.decode ? pim.decode().catch(function () {}) : wait(200));
+    ok(!!pim && pim.naturalWidth === 400 && pim.naturalHeight === 400, "프로필 사진이 400×400으로 저장됨");
+    main.querySelector('[data-act=edit]').click(); await wait(300);
+    main.querySelector(".pf-edit textarea").value = "태릉CC에서 자주 칩니다"; main.querySelector(".pf-edit").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await wait(400);
+    ok((main.querySelector(".pf-bio") || {}).textContent === "태릉CC에서 자주 칩니다", "소개 저장");
+    history.replaceState(null, "", location.pathname);
+    N.community.renderPage(main); await wait(400);
+    main.querySelector('.cm-view[data-view=feed]').click(); await wait(400);
+    ok(!!main.querySelector(".cm-card img.cm-avatar"), "피드의 글에 프로필 사진이 보임");
+    N.auth.logout(); N.community.renderPage(main); await wait(300);
+    ok(!!main.querySelector(".cm-gate") && !main.querySelector(".cm-comment-form"), "로그아웃하면 글쓰기·댓글 입력이 숨음");
+    await N.auth.login("parkgolf", "my golf 2027");
+  } catch (e) { log.push("FAIL 예외: " + e.message); }
+  document.getElementById("out").textContent = log.join("\n"); document.title = "done";
+})();
+</script></body></html>
