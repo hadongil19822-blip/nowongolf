@@ -910,3 +910,9 @@ img.cm-avatar { object-fit: cover; }
   .call-no { font-size: 26px; }
   .brand-ko { font-size: 16px; }
 }
+
+/* 쉼표에서만 줄이 나뉘는 문장 (첫 화면 보조 문장) */
+.nb { display: inline-block; }
+
+/* 대회 표 바로 아래에 오는 글자 링크 */
+.record-list + .text-link { display: inline-block; margin-top: 24px; }

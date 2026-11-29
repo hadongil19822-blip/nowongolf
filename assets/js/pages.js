@@ -158,7 +158,7 @@
       '<div class="hero-shade" aria-hidden="true"></div>' +
       '<div class="wrap hero-inner"><div class="hero-copy">' +
       '<h1 id="hero-title">' + titleLines.map(function (t) { return '<span class="line"><span>' + esc(t) + "</span></span>"; }).join("") + "</h1>" +
-      '<p class="hero-lead">' + esc(A.subTagline) + "</p>" +
+      '<p class="hero-lead">' + String(A.subTagline || "").split(/,\s+/).map(function (t, i, a) { return '<span class="nb">' + esc(t) + (i < a.length - 1 ? "," : "") + "</span>"; }).join(" ") + "</p>" +
       "</div>" +
       '<div class="hero-rail">' +
       (next
@@ -181,7 +181,7 @@
         return '<li><span class="vn-when">' + esc(C.ruleText(r)) + '</span><span class="vn-place">' + esc(r.place) + "</span>" +
           (blank(r.kind) ? "" : '<span class="vn-kind">' + esc(r.kind) + "</span>") + "</li>";
       }).join("") + "</ul>" +
-      '<p class="section-note">' + esc(M.howToApply) + "</p>" +
+      (blank(M.howToApply) ? "" : '<p class="section-note">' + esc(M.howToApply) + "</p>") +
       "</div></section>";
 
     /* 대회 */
@@ -191,9 +191,9 @@
       '<h2 id="cup-title" class="display">' + esc(mayor.name || "") + "</h2>" +
       (mayor.info ? '<p class="lead">' + esc(mayor.info) + "</p>" : "") +
       '<ol class="record-list">' + recent.map(function (t) {
-        return '<li><span class="rc-round">' + esc(t.round) + '</span><span class="rc-date">' + val(t.date, "기록 없음") + '</span><span class="rc-place">' + val(t.place, "기록 없음") + "</span></li>";
+        return '<li><span class="rc-round">' + esc(t.round) + '</span><span class="rc-date">' + val(t.date, "준비 중") + '</span><span class="rc-place">' + val(t.place, "준비 중") + "</span></li>";
       }).join("") + "</ol>" +
-      '<p class="notice-box">' + FLAG + "<span><span class=\"sr-only\">다음 대회 </span>" + esc(T.upcoming) + "</span></p>" +
+      (blank(T.upcoming) ? "" : '<p class="notice-box">' + FLAG + "<span><span class=\"sr-only\">다음 대회 </span>" + esc(T.upcoming) + "</span></p>") +
       '<a class="text-link" href="events.html">전체 기록 보기</a>' +
       "</div></div></section>";
 
@@ -360,8 +360,8 @@
         (s.info ? '<p class="lead">' + esc(s.info) + "</p>" : "") +
         '<ol class="record-list record-list-full">' + rows.map(function (t) {
           return '<li><span class="rc-round">' + esc(t.round) + (t.note ? '<span class="cup-note">' + esc(t.note) + "</span>" : "") + "</span>" +
-            '<span class="rc-date">' + val(t.date, "날짜 기록 없음") + "</span>" +
-            '<span class="rc-place">' + val(t.place, "장소 기록 없음") + "</span>" +
+            '<span class="rc-date">' + val(t.date, "준비 중") + "</span>" +
+            '<span class="rc-place">' + val(t.place, "준비 중") + "</span>" +
             (blank(t.result) ? "" : '<span class="rc-result">' + esc(t.result) + "</span>") + "</li>";
         }).join("") + "</ol></div></section>";
     }).join("");
@@ -374,9 +374,9 @@
       (M.rules || []).map(function (r) {
         return "<li><strong>" + esc(C.ruleText(r)) + "</strong><span>" + [r.place, r.kind].filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</span></li>";
       }).join("") + "</ul>" +
-      '<h3 class="sub-title">참가 신청</h3><p>' + esc(M.howToApply) + "</p></div></div>" +
+      (blank(M.howToApply) ? "" : '<h3 class="sub-title">참가 신청</h3><p>' + esc(M.howToApply) + "</p>") + "</div></div>" +
       "</div></section>" +
-      '<div class="section-soft"><div class="wrap narrow"><p class="notice-box notice-box-top">' + FLAG + "<span><span class=\"sr-only\">다음 대회 </span>" + esc(T.upcoming) + "</span></p></div>" +
+      '<div class="section-soft">' + (blank(T.upcoming) ? "" : '<div class="wrap narrow"><p class="notice-box notice-box-top">' + FLAG + "<span><span class=\"sr-only\">다음 대회 </span>" + esc(T.upcoming) + "</span></p></div>") +
       series + "</div>";
   }
 
