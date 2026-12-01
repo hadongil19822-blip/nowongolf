@@ -204,8 +204,9 @@ window.SITE = {
     { group: "임원",   role: "재무이사", name: "김정현", photo: "" },
     { group: "임원",   role: "기획이사", name: "주현창", photo: "" },
     { group: "사무국", role: "사무국장", name: "전대성", photo: "" },
+    { group: "사무국", role: "사무국장", name: "남성진", photo: "" },    // 2026-12-01 기획자 추가
     { group: "사무국", role: "기획국장", name: "박보선", photo: "" },
-    { group: "사무국", role: "홍보국장", name: "", photo: "" },          // 정해지면 이름 넣기
+    { group: "사무국", role: "홍보이사", name: "최일운", photo: "" },    // 2026-12-01 빈자리(홍보국장)에 이름 추가
     { group: "감사",   role: "회계감사", name: "김진영", photo: "" },
     { group: "경기",   role: "경기위원장", name: "손기락", photo: "" }
   ],
