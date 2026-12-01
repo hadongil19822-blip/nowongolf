@@ -319,10 +319,10 @@
       }).join("") + "</ol></div></section>" +
       '<section class="section section-soft" aria-labelledby="p-title"><div class="wrap narrow">' +
       '<h2 id="p-title" class="section-title">역대 회장</h2>' +
-      '<table class="table"><thead><tr><th scope="col">대</th><th scope="col">이름</th><th scope="col">임기</th></tr></thead><tbody>' +
-      (B.presidents || []).map(function (p) {
+      '<table class="table pres-table"><thead><tr><th scope="col">대</th><th scope="col">이름</th><th scope="col">임기</th></tr></thead><tbody>' +
+      (B.presidents || []).slice().reverse().map(function (p, i) {
         var per = String(p.period || "").replace(/[–-]\s*$/, "– 확인 중");
-        return '<tr><th scope="row" data-label="대">' + esc(p.term) + '</th><td data-label="이름">' + val(p.name, "확인 중") + '</td><td data-label="임기">' + val(per, "확인 중") + "</td></tr>";
+        return '<tr' + (i === 0 ? ' class="is-now"' : "") + '><th scope="row" data-label="대">' + esc(p.term) + (i === 0 ? ' <span class="now-tag">지금 회장</span>' : "") + '</th><td data-label="이름">' + val(p.name, "확인 중") + '</td><td data-label="임기">' + val(per, "확인 중") + "</td></tr>";
       }).join("") + "</tbody></table></div></section>";
   }
 
@@ -374,20 +374,22 @@
   /* ==================================================================
      소속 클럽
      ================================================================== */
-  function renderClubs() {
+  /* 소속 클럽 카드 (클럽 현황 화면의 순위표 바로 아래) */
+  function clubCards() {
     var list = S.clubs || [];
     var left = Math.max(0, (A.clubCount || 0) - list.length);
-    main.innerHTML = N.pageHead("소속 클럽", "노원구골프협회에는 " + N.num(A.clubCount) + "개 클럽이 함께합니다", "협회 소개") + N.subNav() +
-      '<section class="section"><div class="wrap"><ul class="club-grid">' +
+    return '<section id="clubs" class="section section-line" aria-labelledby="cl-title"><div class="wrap">' +
+      '<h2 id="cl-title" class="section-title">소속 클럽</h2>' +
+      '<p class="lead">노원구골프협회에는 ' + N.num(A.clubCount) + "개 클럽이 함께합니다.</p>" +
+      '<ul class="club-grid">' +
       list.map(function (c) {
-        return '<li class="club"><h2>' + esc(c.name) + "</h2>" + (blank(c.fullName) ? "" : '<p class="club-full">' + esc(c.fullName) + "</p>") +
+        return '<li class="club"><h3>' + esc(c.name) + "</h3>" + (blank(c.fullName) ? "" : '<p class="club-full">' + esc(c.fullName) + "</p>") +
           '<dl class="info-list"><div><dt>권역</dt><dd>' + val(c.region) + "</dd></div>" +
           "<div><dt>주로 치는 곳</dt><dd>" + val(c.course) + "</dd></div>" +
           "<div><dt>클럽 대표</dt><dd>" + val(c.leader) + "</dd></div>" +
           "<div><dt>회원 수</dt><dd>" + (blank(S.clubMembersAsOf) || isNaN(C.toNum(c.members)) ? '<span class="pending">집계 중</span>' : N.num(c.members) + "명") + "</dd></div></dl></li>";
       }).join("") + "</ul>" +
       (left ? '<p class="notice-box">나머지 ' + left + "개 클럽 정보는 준비 중입니다.</p>" : "") +
-      '<p class="btn-row"><a class="text-link" href="clubs-status.html">클럽 회원 수 순위 보기</a></p>' +
       "</div></section>";
   }
 
@@ -458,7 +460,7 @@
           }).join("") + "</ul>"
         : "") +
       (left ? '<p class="rank-note">나머지 ' + left + "개 소속 클럽은 정보를 받는 대로 더합니다.</p>" : "") +
-      "</div></section>";
+      "</div></section>" + clubCards();
 
     /* (4) 협회가 선정한 TOP10 */
     var rangeRows = regionNames().map(function (rn) {
@@ -536,7 +538,7 @@
     var qid = new URLSearchParams(location.search).get("id");
     if (qid) { location.replace("notice.html?id=" + encodeURIComponent(qid)); return; }   /* 예전 공지 주소 */
     var list = (((S.news || {}).articles) || []).slice().sort(byDateDesc);
-    main.innerHTML = N.pageHead("관련 기사", "노원구골프협회 소식을 전한 기사입니다. 원문은 언론사 누리집에서 읽을 수 있습니다", "소식", "scorecard") + N.subNav() +
+    main.innerHTML = N.pageHead("관련 기사", "", "소식", "scorecard") + N.subNav() +
       '<section class="section"><div class="wrap narrow">' +
       (list.length
         ? '<ul class="article-list">' + list.map(function (a) {
@@ -650,8 +652,8 @@
   }
 
   var R = {
-    home: renderHome, greeting: renderGreeting, about: renderAbout, officers: renderOfficers, clubs: renderClubs,
-    "clubs-status": renderClubStatus, rules: renderRules, events: renderEvents,
+    home: renderHome, greeting: renderGreeting, about: renderAbout, officers: renderOfficers,
+    "clubs-status": renderClubStatus, clubs: function () { location.replace("clubs-status.html#clubs"); }, rules: renderRules, events: renderEvents,
     news: renderNews, activities: renderActivities, notice: renderNotice, contact: renderContact
   };
   if (R[N.page]) R[N.page]();

@@ -146,7 +146,7 @@ window.SITE = {
     history: [
       { when: "2015년", text: "'노원구골프연합회'로 활동 시작 (회장 유병조)" },                  // [임시 T13] 시작 연도
       { when: "2017년 1월 10일", text: "노원구체육회 인준, 노원구골프협회 출범. 제1대 회장 석기행 취임" },
-      { when: "2017년 5월 31일", text: "첫 노원구골프협회장배 골프대회 (베어크리크CC)" },
+      { when: "2017년 5월 31일", text: "제1회 노원구골프협회장배 골프대회 (베어크리크CC)" },
       { when: "2017년 10월 27일", text: "제1회 노원구청장배 골프대회 (아도니스CC)" },
       { when: "2019년 1월 30일", text: "회장 이취임식" },
       { when: "2020~2021년", text: "코로나19로 구청장배를 쉼" },
@@ -161,7 +161,8 @@ window.SITE = {
       { when: "2026년", text: "김진복 회장 취임" }                                                 // [임시 T2·T7] 취임 월 확인 중
     ],
 
-    /* 역대 회장 (수정 기획서 7-6). 이름·임기가 비면 '확인 중'으로 나옵니다 */
+    /* 역대 회장 (수정 기획서 7-6). 오래된 순서로 적으면 화면에는 지금 회장부터 거꾸로 나옵니다.
+       맨 아래 줄(지금 회장)이 강조됩니다. 이름·임기가 비면 '확인 중'으로 나옵니다 */
     presidents: [
       { term: "노원구골프연합회", name: "유병조", period: "약 2년 (2017-01-10 이임)" },
       { term: "제1대", name: "석기행", period: "2017-01 – 2019-01" },
@@ -320,14 +321,14 @@ window.SITE = {
       { series: "mayor", round: "제5회", date: "2023-05-30(화) 11:00", place: "라싸골프클럽", result: "" },
       { series: "mayor", round: "제6회", note: "협회장배와 함께", date: "2024-10-29(화)", place: "썬힐골프클럽 (가평)", result: "" },
       { series: "mayor", round: "제7회", note: "협회장배와 함께", date: "2025-10-31(금) 11:30", place: "포천 필로스GC", result: "" },
-      /* 노원구골프협회장배. 회차를 모르는 대회는 round 를 비워 둡니다 */
-      { series: "assoc", round: "", note: "첫 협회장배", date: "2017-05-31(수)", place: "베어크리크CC", result: "" },
+      /* 노원구골프협회장배 (회차는 2026-12-01 2차 요청서 R01). 회차를 모르는 대회는 round 를 비워 둡니다 */
+      { series: "assoc", round: "제1회", note: "첫 협회장배", date: "2017-05-31(수)", place: "베어크리크CC", result: "" },
       { series: "assoc", round: "제2회", date: "2018-05-29(화)", place: "필로스CC", result: "" },
       { series: "assoc", round: "제3회", date: "2019-10-29(화)", place: "필로스CC", result: "" },
-      { series: "assoc", round: "", note: "스크린골프대회", date: "2021-07 (예선 7/19~8/17)", place: "스크린 (골프존)", result: "" },
-      { series: "assoc", round: "", note: "구청장배와 함께", date: "2022-10-31", place: "필로스GC", result: "" },
+      { series: "assoc", round: "제4회", note: "스크린골프대회", date: "2021-07 (예선 7/19~8/17)", place: "스크린 (골프존)", result: "" },
+      { series: "assoc", round: "제5회", note: "구청장배와 함께", date: "2022-10-31", place: "필로스GC", result: "" },
       { series: "assoc", round: "제6회", note: "구청장배와 함께", date: "2024-10-29", place: "썬힐골프클럽", result: "" },
-      { series: "assoc", round: "", note: "구청장배와 함께", date: "2025-10-31", place: "포천 필로스GC", result: "" }
+      { series: "assoc", round: "제7회", note: "구청장배와 함께", date: "2025-10-31", place: "포천 필로스GC", result: "" }
     ],
         upcoming: ""   // 다음 대회 안내 한 줄. 비워 두면 화면에 나오지 않습니다. 다음 대회가 정해지면 여기에 적으세요
   },

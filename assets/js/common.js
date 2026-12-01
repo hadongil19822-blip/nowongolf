@@ -222,7 +222,6 @@
         { id: "greeting", href: "greeting.html", label: "회장 인사말" },
         { id: "about", href: "about.html", label: "협회 소개" },
         { id: "officers", href: "officers.html", label: "조직도" },
-        { id: "clubs", href: "clubs.html", label: "소속 클럽" },
         { id: "clubs-status", href: "clubs-status.html", label: "클럽 현황" },
         { id: "contact", href: "contact.html", label: "문의·오시는 길" },
         { id: "rules", href: "rules.html", label: "회칙", when: function () { return (S.rules || []).length > 0; } }
@@ -268,8 +267,15 @@
   function renderHeader() {
     var el = document.getElementById("site-header");
     if (!el) return;
-    var nav = MENU.map(function (m) {
-      return '<li><a href="' + m.href + '"' + (isActive(m) ? ' aria-current="page"' : "") + ">" + esc(m.label) + "</a></li>";
+    /* 위 메뉴: 하위 메뉴가 있으면 마우스를 올리거나(터치 화면은 한 번 누르면) 아래로 펼쳐짐 */
+    var nav = MENU.map(function (m, i) {
+      var cur = isActive(m) ? ' aria-current="page"' : "";
+      if (!m.group) return '<li><a href="' + m.href + '"' + cur + ">" + esc(m.label) + "</a></li>";
+      return '<li class="has-sub"><a href="' + m.href + '"' + cur + ' aria-haspopup="true" aria-expanded="false" aria-controls="gnb-sub-' + i + '">' + esc(m.label) +
+        '<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a>' +
+        '<ul class="gnb-sub" id="gnb-sub-' + i + '">' + groupPages(m.group).map(function (p) {
+          return '<li><a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + esc(p.label) + "</a></li>";
+        }).join("") + "</ul></li>";
     }).join("");
 
     var mobile = MENU.map(function (m) {
@@ -294,6 +300,28 @@
       '<nav id="mobile-menu" class="mobile-menu" aria-label="전체 메뉴" hidden><div class="wrap"><ul>' +
       '<li><a href="index.html"' + (page === "home" ? ' aria-current="page"' : "") + ">처음 화면</a></li>" +
       mobile + "</ul></div></nav>";
+
+    /* 드롭다운 열고 닫기 */
+    var subs = el.querySelectorAll(".gnb .has-sub");
+    var noHover = root.matchMedia && root.matchMedia("(hover: none)").matches;
+    function openSub(li, on) {
+      li.classList.toggle("is-open", on);
+      li.querySelector("a").setAttribute("aria-expanded", String(on));
+    }
+    function closeAll(except) { subs.forEach(function (li) { if (li !== except) openSub(li, false); }); }
+    subs.forEach(function (li) {
+      var top = li.querySelector("a");
+      li.addEventListener("mouseenter", function () { if (!noHover) { closeAll(li); openSub(li, true); } });
+      li.addEventListener("mouseleave", function () { if (!noHover) openSub(li, false); });
+      li.addEventListener("focusin", function () { closeAll(li); openSub(li, true); });
+      li.addEventListener("focusout", function (e) { if (!li.contains(e.relatedTarget)) openSub(li, false); });
+      top.addEventListener("click", function (e) {
+        /* 터치 화면: 첫 번째 누름은 펼치기, 펼친 상태에서 다시 누르면 이동 */
+        if (noHover && !li.classList.contains("is-open")) { e.preventDefault(); closeAll(li); openSub(li, true); }
+      });
+    });
+    document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest(".gnb .has-sub")) closeAll(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
 
     var btn = el.querySelector(".menu-btn");
     var menu = el.querySelector("#mobile-menu");
@@ -358,9 +386,7 @@
     var el = document.getElementById("site-footer");
     if (!el) return;
     var a = S.association || {}, p = S.parent || {}, L = S.links || {};
-    var links = [{ href: "clubs-status.html", label: "클럽 현황" }, { href: "contact.html", label: "문의" }]
-      .map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.label) + "</a></li>"; }).join("") +
-      Object.keys(L).filter(function (k) { return L[k] && L[k].show && L[k].url; })
+    var links = Object.keys(L).filter(function (k) { return L[k] && L[k].show && L[k].url; })
         .map(function (k) { return "<li>" + ext(L[k].url, L[k].name) + "</li>"; }).join("");
     var tel = String(p.phone || "").replace(/[^0-9]/g, "");
 
@@ -609,8 +635,35 @@
     try { if (root.indexedDB) root.indexedDB.deleteDatabase("nowongolf-proto-community"); } catch (e) { /* 무시 */ }
   }
 
+  /* 맨 위로 버튼: 조금 내리면 오른쪽 아래에 나타남 */
+  function initToTop() {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "to-top";
+    b.setAttribute("aria-label", "맨 위로 가기");
+    b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 9.5L8 5l4.5 4.5"/></svg><span>맨 위로</span>';
+    b.hidden = true;
+    document.body.appendChild(b);
+    var shown = false;
+    function check() {
+      var on = window.scrollY > Math.max(480, window.innerHeight * 0.6);
+      if (on === shown) return;
+      shown = on;
+      if (on) { b.hidden = false; requestAnimationFrame(function () { b.classList.add("is-on"); }); }
+      else { b.classList.remove("is-on"); setTimeout(function () { if (!shown) b.hidden = true; }, 260); }
+    }
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+    b.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+      var skip = document.querySelector(".brand");
+      if (skip) skip.focus({ preventScroll: true });
+    });
+  }
+
   renderHeader();
   renderFooter();
   clearPrototype();
+  initToTop();
   root.addEventListener("DOMContentLoaded", initPopup);
 })(typeof window !== "undefined" ? window : globalThis);

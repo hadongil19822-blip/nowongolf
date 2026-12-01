@@ -4,7 +4,7 @@
 
 ## 구조
 ```
-index.html, greeting.html, about.html, officers.html, clubs.html,
+index.html, greeting.html, about.html, officers.html,
 rules.html, events.html, clubs-status.html, news.html, activities.html,
 notice.html, contact.html   ← 페이지 껍데기
 data/site-data.js     ← 모든 내용 (담당자는 이 파일만 고침)
@@ -60,7 +60,10 @@ python3 -m http.server 8000
 
 ## 메뉴
 - 위 메뉴 4개: 협회 소개 · 대회·월례회 · 소식 · 공지사항
-- 협회 소개 아래: 회장 인사말, 협회 소개, 조직도(`officers.html`), 소속 클럽, 클럽 현황(`clubs-status.html`), 문의·오시는 길, 회칙(원문을 넣으면)
+- 협회 소개 아래: 회장 인사말, 협회 소개, 조직도(`officers.html`), 클럽 현황(`clubs-status.html`, 소속 클럽 카드 포함), 문의·오시는 길, 회칙(원문을 넣으면)
+- 위 메뉴의 '협회 소개'·'소식'은 마우스를 올리면(터치 화면은 한 번 누르면) 하위 메뉴가 펼쳐집니다. 본문 위 탭 줄도 그대로 있습니다.
+- 예전 `clubs.html` 은 클럽 현황의 소속 클럽 자리(`clubs-status.html#clubs`)로 넘어갑니다.
+- 모든 화면에 '맨 위로' 버튼이 있습니다(조금 내리면 오른쪽 아래에 나타남).
 - 소식 아래: 관련 기사(`news.html`), 협회 활동(`activities.html`)
 - 공지사항: `notice.html` (예전 `news.html?id=` 주소는 여기로 넘어감)
 
