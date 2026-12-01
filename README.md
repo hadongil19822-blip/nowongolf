@@ -5,22 +5,21 @@
 ## 구조
 ```
 index.html, greeting.html, about.html, officers.html, clubs.html,
-rules.html, events.html, join.html, news.html, contact.html   ← 페이지 껍데기
+rules.html, events.html, clubs-status.html, news.html, activities.html,
+notice.html, contact.html   ← 페이지 껍데기
 data/site-data.js     ← 모든 내용 (담당자는 이 파일만 고침)
 assets/js/common.js   ← 머리말·푸터·팝업·월례회 계산
 assets/js/pages.js    ← 페이지별 화면
-assets/js/auth.js     ← 가입 신청·로그인 (시험판, 서버 없음)
 assets/css/style.css  ← 디자인
 images/               ← 팝업, 회장 사진, 풍경 사진(AI 생성), 공유 이미지, 업체·갤러리·임원 사진 폴더
-tests/test.js         ← 날짜 계산 시험 (node tests/test.js)
-tests/auth.test.js    ← 가입·로그인 시험 (node tests/auth.test.js)
+tests/test.js         ← 날짜·클럽 현황 계산 시험 (node tests/test.js)
 수정안내서.md          ← 담당자용 한 장짜리 안내서
 ```
 
 ## 지금 배포 상태
 - 주소: https://hadongil19822-blip.github.io/nowongolf/
 - 확인용 배포입니다. 모든 페이지에 `<meta name="robots" content="noindex">` 가 들어 있어 검색에 잡히지 않습니다. 정식 공개 때 각 HTML 파일에서 그 한 줄을 지우세요.
-- `data/site-data.js` 의 `[임시 …]` 값과 커뮤니티 예시 글(`community.samples`)도 정식 공개 전에 정리합니다.
+- `data/site-data.js` 의 `[임시 …]` 값도 정식 공개 전에 정리합니다.
 - 주소가 바뀌면 각 HTML 의 `og:image` 주소도 함께 바꿉니다.
 
 ## 내 컴퓨터에서 보기
@@ -54,17 +53,18 @@ python3 -m http.server 8000
 - **움직임:** 첫 화면 글이 살짝 올라오며 나타나고, 사진이 천천히 자리를 잡습니다. 기기에서 '동작 줄이기'를 켜면 꺼집니다.
 - **다른 협회로 바꾸기:** `data/site-data.js` 의 이름·문구·임원·대회·사진만 바꾸면 됩니다.
 
-## 가입 신청·로그인 (시험판)
-- 이 사이트가 네이버 밴드를 대신합니다. 가입 신청은 `join.html#apply`, 로그인은 `login.html`.
-- 지금은 **서버 없는 시험판**입니다. 아이디·비밀번호는 방문자 브라우저(localStorage)에만 저장되고, 비밀번호는 salt를 섞은 SHA-256 해시로만 남습니다. 다른 기기에서는 로그인되지 않고, 운영진이 신청 목록을 볼 수도 없습니다.
-- 실제 운영으로 바꿀 때는 `assets/js/auth.js` 의 `store` 부분만 서버(Supabase, Firebase 등) 호출로 교체하면 됩니다. 화면 코드는 `signup / login / logout / current` 네 함수만 씁니다. 실제 회원 정보를 모으기 시작하면 개인정보 처리 안내를 붙여야 합니다(기획서 9장).
-- `site-data.js` 의 `join.protoNotice` 문장은 실제 서버를 붙이면 지우세요.
+## 회원 기능은 없습니다 (2026-12-01 수정 기획서)
+- 협회는 회원을 직접 모집하지 않으므로 가입 신청·로그인·가입 안내·커뮤니티를 모두 뺐습니다.
+- 예전 주소(`join.html`, `login.html`, `community.html`, `profile.html`)는 메인으로 넘어가는 빈 페이지로만 남겼습니다.
+- 예전 시험판이 방문자 브라우저에 남긴 계정·글은 `common.js` 의 `clearPrototype()` 이 지웁니다. 한동안 두었다가 지워도 됩니다.
 
-## 커뮤니티 (시험판)
-- `community.html` + `assets/js/community.js`. 로그인한 회원이 글·사진·영상을 올리고, 좋아요와 댓글을 남깁니다. 가입하면 '○○님이 가입했습니다' 알림 글이 자동으로 올라오고, 새 글이 있으면 메뉴의 '커뮤니티' 옆에 빨간 점이 뜹니다.
-- **압축:** 사진은 올리기 전에 긴 변 1600px WebP로 줄입니다(WebP 저장을 못 하는 브라우저는 JPEG). 영상은 브라우저에서 720p로 다시 인코딩합니다(3분 이하, 영상 길이만큼 시간이 걸림). 압축을 지원하지 않는 브라우저에서는 60MB 이하 원본을 그대로 올립니다.
-- **한계:** 서버가 없어 글과 파일이 올린 사람의 브라우저(IndexedDB)에만 저장됩니다. 다른 회원에게는 보이지 않습니다. 실제 운영 때는 `community.js` 의 `store` 부분을 서버 호출로 바꿔야 합니다.
-- 시험: `node tests/community.test.js` (계산 함수), `tests/e2e-community.html` (브라우저에서 열면 올리기·압축·좋아요·댓글을 차례로 확인. 그 브라우저의 시험판 데이터가 지워지니 주의).
-- **보기 방식:** 기본은 사진 격자(3칸)이고, '피드'로 바꾸면 글이 한 줄씩 보입니다. 격자의 칸을 누르면 글 상세 창이 열려 사진을 넘겨 보고 좋아요·댓글을 남길 수 있습니다.
-- **프로필:** `profile.html?id=아이디`. 프로필 사진(가운데를 잘라 400×400 WebP로 저장), 소개, 글 수와 받은 좋아요·댓글, 그 회원의 글 격자가 나옵니다. 글쓴이 이름을 누르면 프로필로 갑니다.
-- **예시 글:** `data/site-data.js` 의 `community.samples` 가 true 면 처음 한 번 예시 글 8개와 가입 알림 2개를 채웁니다('예시' 표시). 커뮤니티 화면의 '예시 글 지우기'로 지울 수 있고, 실제 운영 전에는 false 로 바꾸세요.
+## 메뉴
+- 위 메뉴 4개: 협회 소개 · 대회·월례회 · 소식 · 공지사항
+- 협회 소개 아래: 회장 인사말, 협회 소개, 조직도(`officers.html`), 소속 클럽, 클럽 현황(`clubs-status.html`), 문의·오시는 길, 회칙(원문을 넣으면)
+- 소식 아래: 관련 기사(`news.html`), 협회 활동(`activities.html`)
+- 공지사항: `notice.html` (예전 `news.html?id=` 주소는 여기로 넘어감)
+
+## 클럽 현황
+- 권역별 인구(`regions`), 골프 경험 인구(`golfPopulation`), 소속 클럽 회원 수 순위(`clubs` 의 `members`), 협회가 선정한 TOP10(`top10`).
+- 숫자 바로 아래에 출처·기준일·링크가 보입니다. 출처나 기준일을 비우면 숫자가 화면에서 사라집니다.
+- 계산(합계·비중·순위)은 `common.js` 의 `regionStats`, `rankClubs` 이고 `node tests/test.js` 로 시험합니다.

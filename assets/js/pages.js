@@ -10,13 +10,10 @@
     if (blank(phone)) return val(phone);
     return '<a href="tel:' + esc(String(phone).replace(/[^0-9]/g, "")) + '">' + esc(phone) + "</a>";
   }
-  function sortedOfficers() {
-    return (S.officers || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-  }
   function avatar(o, size) {
     var cls = "avatar" + (size ? " avatar-" + size : "");
     if (!blank(o.photo)) {
-      return '<img class="' + cls + '" src="' + esc(o.photo) + '" alt="' + esc((o.role || "") + " " + (o.name || "") + " 사진") + '">';
+      return '<img class="' + cls + '" src="' + esc(o.photo) + '" alt="' + esc((o.role || "") + " " + (o.name || "") + " 사진") + '" loading="lazy">';
     }
     var ch = blank(o.name) ? "" : String(o.name).trim().charAt(0);
     return '<span class="' + cls + (ch ? "" : " avatar-empty") + '" aria-hidden="true">' + esc(ch) + "</span>";
@@ -25,10 +22,21 @@
     if (blank(o.name)) return '<span class="vacant">공석</span>';
     return esc(o.name) + (blank(o.nickname) ? "" : ' <span class="nick">(' + esc((S.greeting || {}).nicknameLabel ? S.greeting.nicknameLabel + " " : "") + esc(o.nickname) + ")</span>");
   }
-  function officerCard(o) {
-    return '<li class="officer">' + avatar(o) +
-      '<div><p class="officer-role">' + esc(o.role) + '</p><p class="officer-name">' + personName(o) + "</p>" +
-      '<p class="officer-phone">' + (blank(o.name) ? "" : (blank(o.phone) ? '<span class="pending">연락처 준비 중</span>' : '<span class="sr-only">연락처 </span>' + telLink(o.phone))) + "</p></div></li>";
+  function orgPeople(group) {
+    return (S.organization || []).filter(function (o) { return o.group === group; });
+  }
+  /* 출처 한 줄: 출처 이름 + 기준일 + 원문 링크 */
+  function sourceLine(parts, url) {
+    return '<p class="source"><span class="source-k">출처</span> ' + parts.filter(function (x) { return !blank(x); }).map(esc).join(" · ") +
+      (blank(url) ? "" : " " + N.ext(url, "원문 보기", "source-link")) + "</p>";
+  }
+  function popSource() {
+    var P = S.populationSource || {};
+    return sourceLine([P.name, "기준일 " + P.asOf + (blank(P.posted) ? "" : ", 게시 " + P.posted)], P.url);
+  }
+  function golfSource() {
+    var G = S.golfPopulation || {};
+    return sourceLine([G.source + (blank(G.published) ? "" : " (" + G.published + " 발표)"), G.method], G.url);
   }
   function valuesGrid() {
     return '<ul class="values">' + ((S.about || {}).values || []).map(function (v) {
@@ -60,7 +68,7 @@
   function noticeList(items) {
     if (!items.length) return '<p class="empty">새 소식을 준비하고 있습니다.</p>';
     return '<ul class="notice-list">' + items.map(function (n, i) {
-      return '<li><a href="news.html?id=' + encodeURIComponent(n.id) + '"><span class="notice-title">' + esc(n.title) +
+      return '<li><a href="notice.html?id=' + encodeURIComponent(n.id) + '"><span class="notice-title">' + esc(n.title) +
         '</span><span class="notice-date">' + noticeDate(n.date) + "</span></a></li>";
     }).join("") + "</ul>";
   }
@@ -138,10 +146,7 @@
     var T = S.tournaments || {};
     var mayor = ((T.series || []).filter(function (x) { return x.id === "mayor"; })[0]) || {};
     var recent = (T.list || []).filter(function (t) { return t.series === "mayor" && !blank(t.place); }).slice(-4).reverse();
-    var officers = sortedOfficers();
-    var head = officers[0];
-    var rest = officers.slice(1);
-    var J = S.join || {};
+    var head = orgPeople("회장단").filter(function (o) { return o.role === "회장"; })[0];
     var Ct = S.contact || {};
     var P = S.parent || {};
     var G = S.greeting || {};
@@ -197,37 +202,20 @@
       '<a class="text-link" href="events.html">전체 기록 보기</a>' +
       "</div></div></section>";
 
-    /* 가입 */
-    html += '<section class="section section-soft" aria-labelledby="join-title"><div class="wrap split split-join">' +
-      '<div class="split-copy">' +
-      '<h2 id="join-title" class="display">' + esc(J.summary) + "</h2>" +
-      '<p class="lead">' + val(J.target) + "</p>" +
-      '<ol class="steps">' + (J.steps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
-      '<div class="join-actions">' + N.puttBtn("join.html#apply", "가입 신청") + "</div></div>" +
-      img("ball", "media media-wide") +
-      "</div></section>";
+    /* 클럽 현황 요약 */
+    html += clubSummary();
 
-    /* 커뮤니티 미리보기 (community.js 가 채움) */
-    html += '<section class="section section-line" aria-labelledby="cm-title"><div class="wrap">' +
-      '<div class="section-head"><h2 id="cm-title" class="display">커뮤니티</h2><a class="text-link" href="community.html">더 보기</a></div>' +
-      '<div id="home-community" class="cm-home"></div></div></section>';
-
-    /* 임원 */
+    /* 함께 이끄는 사람들 */
     if (head) {
-      var filled = rest.filter(function (o) { return !blank(o.name); });
-      var vacant = rest.filter(function (o) { return blank(o.name); });
       html += '<section class="section" aria-labelledby="off-title"><div class="wrap">' +
         '<div class="section-head"><h2 id="off-title" class="display">함께 이끄는 사람들</h2>' +
-        '<a class="text-link" href="officers.html">임원·조직 보기</a></div>' +
+        '<a class="text-link" href="officers.html">조직도 보기</a></div>' +
         '<div class="lead-person">' +
         (blank(head.photo) ? "" : '<img class="lp-photo" src="' + esc(head.photo) + '" alt="' + esc(head.role + " " + head.name + " 사진") + '" loading="lazy">') +
         '<div class="lp-body">' +
         (G.pledge ? '<blockquote class="lp-quote">“' + esc(G.pledge) + "”</blockquote>" : "") +
         '<p class="lp-name"><span class="officer-role">' + esc(head.role) + "</span>" + personName(head) + "</p>" +
         '<a class="text-link" href="greeting.html">회장 인사말 읽기</a>' +
-        (filled.length ? '<ul class="officer-list">' + filled.map(officerCard).join("") + "</ul>" : "") +
-        (vacant.length ? '<p class="vacancy-line"><span class="vacancy-roles">' + vacant.map(function (o) { return esc(o.role); }).join(" · ") +
-          '</span><span class="vacancy-note">새 집행부를 꾸리고 있어 지금은 공석입니다</span></p>' : "") +
         "</div></div></div></section>";
     }
 
@@ -235,7 +223,7 @@
     var callNo = blank(Ct.officePhone) ? P.phone : Ct.officePhone;
     var callWho = blank(Ct.officePhone) ? P.name : "협회 사무국";
     html += '<section class="section section-line" aria-label="소식과 문의"><div class="wrap two-col">' +
-      '<div><div class="section-head"><h2 class="display">협회 소식</h2><a class="text-link" href="news.html">더 보기</a></div>' +
+      '<div><div class="section-head"><h2 class="display">공지사항</h2><a class="text-link" href="notice.html">더 보기</a></div>' +
       noticeList(sortedNotices().slice(0, 3)) + "</div>" +
       '<div><div class="section-head"><h2 class="display">문의</h2><a class="text-link" href="contact.html">오시는 길</a></div>' +
       '<div class="call-card"><p class="call-who">' + esc(callWho) + "</p>" +
@@ -245,7 +233,40 @@
 
     html += sponsorsSection();
     main.innerHTML = html;
-    if (N.community) N.community.renderHome(document.getElementById("home-community"));
+  }
+
+  /* 메인 '클럽 현황' 요약: 5개 권역 인구·비중, 골프 경험 인구, 출처, 전체 보기 */
+  function clubSummary() {
+    var st = C.regionStats(S.regions);
+    var okPop = st.total > 0 && C.hasSource(S.populationSource, "asOf");
+    var Gp = S.golfPopulation || {};
+    var okGolf = C.hasSource(Gp, "published");
+    if (!okPop && !okGolf) return "";
+    var max = Math.max.apply(null, st.rows.map(function (r) { return r.pop; }).concat([1]));
+    var top = C.rankClubs(blank(S.clubMembersAsOf) ? [] : S.clubs).ranked.slice(0, 3);
+    return '<section class="section section-soft cs-home" aria-labelledby="cs-title"><div class="wrap split split-cs">' +
+      '<div class="split-copy">' +
+      '<h2 id="cs-title" class="display">클럽 현황</h2>' +
+      (okPop ? '<p class="lead">노원구 5개 권역, ' + st.dongs + "개 행정동에 " + N.num(st.total) + "명이 삽니다.</p>" : "") +
+      (okGolf
+        ? '<div class="cs-golf"><p class="cs-golf-k">골프 경험 인구</p><p class="cs-golf-v">약 <span data-count="' + Math.round(C.toNum(Gp.value) / 10000) + '">' + Math.round(C.toNum(Gp.value) / 10000) + "</span>만 명</p>" +
+          '<p class="cs-golf-sub">최근 3년, 추정</p></div>'
+        : "") +
+      (top.length
+        ? '<ol class="cs-top">' + top.map(function (x) {
+            return '<li><span class="cs-top-r">' + x.rank + '위</span><span class="cs-top-n">' + esc(x.club.name) + '</span><span class="cs-top-m">' + N.num(x.members) + "명</span></li>";
+          }).join("") + "</ol>"
+        : "") +
+      '<div class="cs-actions">' + N.puttBtn("clubs-status.html", "클럽 현황 전체 보기") + "</div>" +
+      "</div>" +
+      (okPop
+        ? '<div class="cs-regions"><ul class="bars">' + st.rows.map(function (r) {
+            return '<li class="bar-row"><span class="bar-name">' + esc(r.name) + '</span>' +
+              '<span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--w:' + (r.pop / max * 100).toFixed(1) + '%"></span></span>' +
+              '<span class="bar-val">' + N.num(r.pop) + '명<small>' + r.share.toFixed(1) + "%</small></span></li>";
+          }).join("") + "</ul>" + popSource() + (okGolf ? golfSource() : "") + "</div>"
+        : "") +
+      "</div></section>";
   }
 
   /* ==================================================================
@@ -300,22 +321,54 @@
       '<h2 id="p-title" class="section-title">역대 회장</h2>' +
       '<table class="table"><thead><tr><th scope="col">대</th><th scope="col">이름</th><th scope="col">임기</th></tr></thead><tbody>' +
       (B.presidents || []).map(function (p) {
-        return '<tr><th scope="row" data-label="대">' + esc(p.term) + '</th><td data-label="이름">' + val(p.name) + '</td><td data-label="임기">' + val(p.period) + "</td></tr>";
+        var per = String(p.period || "").replace(/[–-]\s*$/, "– 확인 중");
+        return '<tr><th scope="row" data-label="대">' + esc(p.term) + '</th><td data-label="이름">' + val(p.name, "확인 중") + '</td><td data-label="임기">' + val(per, "확인 중") + "</td></tr>";
       }).join("") + "</tbody></table></div></section>";
   }
 
   /* ==================================================================
-     임원·조직
+     조직도: 위에서 아래로 (휴대폰에서는 같은 순서의 목록)
      ================================================================== */
+  function orgChip(o, showRole) {
+    return '<li class="org-chip">' + avatar(o, "sm") + '<span class="org-who">' +
+      (showRole ? '<span class="org-role">' + esc(o.role) + "</span>" : "") +
+      '<span class="org-name">' + personName(o) + "</span>" +
+      (blank(o.note) ? "" : '<span class="org-note">' + esc(o.note) + "</span>") + "</span></li>";
+  }
+  /* 사람 묶음 상자. 모두 같은 직책이면 직책을 제목으로 올림 */
+  function orgBox(people, groupLabel, cls) {
+    if (!people.length) return "";
+    var same = people.every(function (o) { return o.role === people[0].role; });
+    var title = same ? (groupLabel === "고문단" ? "고문단" : people[0].role) : groupLabel;
+    return '<section class="org-box' + (cls ? " " + cls : "") + '"><h3 class="org-title">' + esc(title) +
+      (people.length > 1 ? ' <span class="org-count">' + people.length + "명</span>" : "") + "</h3>" +
+      '<ul class="org-people">' + people.map(function (o) { return orgChip(o, !same); }).join("") + "</ul></section>";
+  }
+  function byRole(people) {
+    var roles = [];
+    people.forEach(function (o) { if (roles.indexOf(o.role) < 0) roles.push(o.role); });
+    return roles.map(function (r) { return people.filter(function (o) { return o.role === r; }); });
+  }
+  function orgLead(o) {
+    return '<div class="org-lead">' + avatar(o, "lg") + '<p class="org-role">' + esc(o.role) + '</p><p class="org-name org-name-lg">' + personName(o) + "</p></div>";
+  }
   function renderOfficers() {
-    main.innerHTML = N.pageHead("임원·조직", "새 집행부를 꾸리고 있습니다. 정해지는 대로 알려 드립니다", "협회 소개") + N.subNav() +
-      '<section class="section"><div class="wrap"><ul class="officer-list officer-list-page">' +
-      sortedOfficers().filter(function (o) { return !blank(o.name); }).map(officerCard).join("") + "</ul>" +
-      (function () {
-        var v = sortedOfficers().filter(function (o) { return blank(o.name); });
-        return v.length ? '<h2 class="sub-title vacancy-title">지금 비어 있는 자리</h2><ul class="vacancy-list">' +
-          v.map(function (o) { return "<li><span>" + esc(o.role) + '</span><span class="vacant">공석</span></li>'; }).join("") + "</ul>" : "";
-      })() + "</div></section>";
+    var heads = orgPeople("회장단");
+    var president = heads.filter(function (o) { return o.role === "회장"; })[0];
+    var others = heads.filter(function (o) { return o !== president; });
+    var left = byRole(orgPeople("임원")).map(function (g) { return orgBox(g, g[0].role); }).join("");
+    var right = orgBox(orgPeople("사무국"), "사무국") + orgBox(orgPeople("감사"), "감사") + orgBox(orgPeople("경기"), "경기");
+    var all = (S.organization || []);
+    var vacant = all.filter(function (o) { return blank(o.name); }).length;
+    main.innerHTML = N.pageHead("조직도", "노원구골프협회를 함께 이끄는 " + (all.length - vacant) + "명입니다", "협회 소개") + N.subNav() +
+      '<section class="section"><div class="wrap"><div class="org">' +
+      '<div class="org-tier org-top">' + orgBox(orgPeople("고문단"), "고문단") + orgBox(orgPeople("자문"), "자문") + "</div>" +
+      (president ? '<div class="org-tier org-spine">' + orgLead(president) + "</div>" : "") +
+      others.map(function (o) { return '<div class="org-tier org-spine">' + orgLead(o) + "</div>"; }).join("") +
+      '<div class="org-tier org-branches"><div class="org-branch">' + left + '</div><div class="org-branch">' + right + "</div></div>" +
+      "</div>" +
+      (vacant ? '<p class="org-foot">공석인 자리는 정해지는 대로 채웁니다.</p>' : "") +
+      "</div></section>";
   }
 
   /* ==================================================================
@@ -328,11 +381,106 @@
       '<section class="section"><div class="wrap"><ul class="club-grid">' +
       list.map(function (c) {
         return '<li class="club"><h2>' + esc(c.name) + "</h2>" + (blank(c.fullName) ? "" : '<p class="club-full">' + esc(c.fullName) + "</p>") +
-          '<dl class="info-list"><div><dt>주로 치는 곳</dt><dd>' + val(c.course) + "</dd></div>" +
-          "<div><dt>클럽 대표</dt><dd>" + val(c.leader) + "</dd></div></dl></li>";
+          '<dl class="info-list"><div><dt>권역</dt><dd>' + val(c.region) + "</dd></div>" +
+          "<div><dt>주로 치는 곳</dt><dd>" + val(c.course) + "</dd></div>" +
+          "<div><dt>클럽 대표</dt><dd>" + val(c.leader) + "</dd></div>" +
+          "<div><dt>회원 수</dt><dd>" + (blank(S.clubMembersAsOf) || isNaN(C.toNum(c.members)) ? '<span class="pending">집계 중</span>' : N.num(c.members) + "명") + "</dd></div></dl></li>";
       }).join("") + "</ul>" +
       (left ? '<p class="notice-box">나머지 ' + left + "개 클럽 정보는 준비 중입니다.</p>" : "") +
+      '<p class="btn-row"><a class="text-link" href="clubs-status.html">클럽 회원 수 순위 보기</a></p>' +
       "</div></section>";
+  }
+
+  /* ==================================================================
+     클럽 현황: 권역별 인구 · 골프 인구 · 회원 수 순위 · TOP10
+     ================================================================== */
+  function slot(item, extra) {
+    var empty = blank(item.name);
+    var inner = empty ? '<span class="slot-name">선정 중</span>' : '<span class="slot-name">' + esc(item.name) + "</span>";
+    inner += extra || "";
+    if (!empty && !blank(item.url)) {
+      return '<li><a class="slot" href="' + esc(item.url) + '" target="_blank" rel="noopener">' + inner + '<span class="sr-only"> (새 창)</span></a></li>';
+    }
+    return '<li><div class="slot' + (empty ? " is-empty" : "") + '">' + inner + "</div></li>";
+  }
+  function regionNames() { return (S.regions || []).map(function (r) { return r.name; }); }
+  function renderClubStatus() {
+    var st = C.regionStats(S.regions);
+    var okPop = st.total > 0 && C.hasSource(S.populationSource, "asOf");
+    var Gp = S.golfPopulation || {};
+    var okGolf = C.hasSource(Gp, "published");
+    var asOf = S.clubMembersAsOf;
+    var rk = C.rankClubs(blank(asOf) ? [] : S.clubs);
+    var pending = blank(asOf) ? (S.clubs || []) : rk.pending;
+    var left = Math.max(0, (A.clubCount || 0) - (S.clubs || []).length);
+    var T = S.top10 || {};
+    var goals = {};
+    st.rows.forEach(function (r) { goals[r.name] = r.goal; });
+    var html = N.pageHead("클럽 현황", "노원구 권역별 인구와 소속 클럽, 협회가 선정한 TOP10입니다", "협회 소개") + N.subNav();
+
+    /* (1) 권역별 인구 */
+    if (okPop) {
+      var max = Math.max.apply(null, st.rows.map(function (r) { return r.pop; }).concat([1]));
+      html += '<section class="section" aria-labelledby="rg-title"><div class="wrap">' +
+        '<h2 id="rg-title" class="section-title">노원구 5개 권역, ' + st.dongs + "개 행정동</h2>" +
+        '<table class="table region-table"><thead><tr><th scope="col">권역</th><th scope="col">행정동</th><th scope="col" class="num">권역 인구</th><th scope="col" class="num">비중</th></tr></thead><tbody>' +
+        (S.regions || []).map(function (r, i) {
+          var row = st.rows[i];
+          return '<tr><th scope="row" data-label="권역">' + esc(r.name) + '</th>' +
+            '<td data-label="행정동" class="dongs">' + (r.dongs || []).map(function (d) { return '<span class="dong">' + esc(d.name) + " <small>" + N.num(d.pop) + "</small></span>"; }).join("") + "</td>" +
+            '<td data-label="권역 인구" class="num">' + N.num(row.pop) + "명</td>" +
+            '<td data-label="비중" class="num share"><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--w:' + (row.pop / max * 100).toFixed(1) + '%"></span></span>' + row.share.toFixed(1) + "%</td></tr>";
+        }).join("") +
+        '<tr class="total"><th scope="row" data-label="권역">합계</th><td data-label="행정동">' + st.dongs + '개 행정동</td><td data-label="권역 인구" class="num">' + N.num(st.total) + '명</td><td data-label="비중" class="num">100%</td></tr>' +
+        "</tbody></table>" + popSource() + "</div></section>";
+    }
+
+    /* (2) 골프 경험 인구 */
+    if (okGolf) {
+      html += '<section class="section section-soft" aria-labelledby="gp-title"><div class="wrap narrow">' +
+        '<h2 id="gp-title" class="section-title">노원구 골프 인구</h2>' +
+        '<p class="golf-stat">' + esc(Gp.label) + "</p>" + golfSource() + "</div></section>";
+    }
+
+    /* (3) 소속 클럽 회원 수 순위 */
+    html += '<section class="section" aria-labelledby="rk-title"><div class="wrap narrow">' +
+      '<h2 id="rk-title" class="section-title">소속 클럽 회원 수 순위</h2>' +
+      '<p class="rank-asof">' + (blank(asOf) ? "회원 수를 집계하고 있습니다" : "회원 수 집계 기준일: " + esc(asOf) + " (" + esc(S.clubMembersBy || "노원구골프협회 집계") + ")") + "</p>" +
+      (rk.ranked.length
+        ? '<table class="table rank-table"><thead><tr><th scope="col">순위</th><th scope="col">클럽</th><th scope="col">권역</th><th scope="col" class="num">회원 수</th></tr></thead><tbody>' +
+          rk.ranked.map(function (x) {
+            return '<tr><td data-label="순위" class="rank-n">' + x.rank + '</td><th scope="row" data-label="클럽">' + esc(x.club.name) + '</th><td data-label="권역">' + val(x.club.region) + '</td><td data-label="회원 수" class="num">' + N.num(x.members) + "명</td></tr>";
+          }).join("") + "</tbody></table>"
+        : "") +
+      (pending.length
+        ? '<ul class="rank-pending">' + pending.map(function (c) {
+            return '<li><span class="rp-name">' + esc(c.name) + '</span><span class="rp-region">' + val(c.region, "권역 확인 중") + '</span><span class="pending">집계 중</span></li>';
+          }).join("") + "</ul>"
+        : "") +
+      (left ? '<p class="rank-note">나머지 ' + left + "개 소속 클럽은 정보를 받는 대로 더합니다.</p>" : "") +
+      "</div></section>";
+
+    /* (4) 협회가 선정한 TOP10 */
+    var rangeRows = regionNames().map(function (rn) {
+      var items = (T.ranges || []).filter(function (x) { return x.region === rn; });
+      var g = goals[rn];
+      return '<div class="top-row"><p class="top-region">' + esc(rn) + (g && !isNaN(g) ? '<small>회원 확보 목표 ' + N.num(g) + "명 (예상)</small>" : "") + "</p>" +
+        '<ul class="slots">' + items.map(function (x) { return slot(x); }).join("") + "</ul></div>";
+    }).join("");
+    var screenRows = regionNames().map(function (rn) {
+      var items = (T.screens || []).filter(function (x) { return x.region === rn; });
+      return '<div class="top-row"><p class="top-region">' + esc(rn) + "</p>" +
+        '<ul class="slots">' + items.map(function (x) { return slot(x); }).join("") + "</ul></div>";
+    }).join("");
+    html += '<section class="section section-soft" aria-labelledby="top-title"><div class="wrap">' +
+      '<h2 id="top-title" class="section-title">노원구골프협회가 선정한 TOP10</h2>' +
+      '<p class="lead">대표 골프연습장 · 밴드동아리 · 스크린 매장</p>' +
+      '<div class="top-block"><h3 class="sub-title">노원구 대표 골프연습장</h3>' + rangeRows + "</div>" +
+      '<div class="top-block"><h3 class="sub-title">노원구 대표 골프 밴드동아리</h3><ul class="slots slots-grid">' + (T.bands || []).map(function (x) { return slot(x); }).join("") + "</ul></div>" +
+      '<div class="top-block"><h3 class="sub-title">스크린 매장</h3>' + screenRows + "</div>" +
+      (blank(T.note) ? "" : '<p class="top-note">' + esc(T.note) + "</p>") +
+      "</div></section>";
+    main.innerHTML = html;
   }
 
   /* ==================================================================
@@ -359,7 +507,7 @@
         '<h2 id="s-' + esc(s.id) + '" class="section-title">' + esc(s.name) + "</h2>" +
         (s.info ? '<p class="lead">' + esc(s.info) + "</p>" : "") +
         '<ol class="record-list record-list-full">' + rows.map(function (t) {
-          return '<li><span class="rc-round">' + esc(t.round) + (t.note ? '<span class="cup-note">' + esc(t.note) + "</span>" : "") + "</span>" +
+          return '<li><span class="rc-round">' + (blank(t.round) ? '<span class="rc-noround">회차 미표기</span>' : esc(t.round)) + (t.note ? '<span class="cup-note">' + esc(t.note) + "</span>" : "") + "</span>" +
             '<span class="rc-date">' + val(t.date, "준비 중") + "</span>" +
             '<span class="rc-place">' + val(t.place, "준비 중") + "</span>" +
             (blank(t.result) ? "" : '<span class="rc-result">' + esc(t.result) + "</span>") + "</li>";
@@ -381,174 +529,97 @@
   }
 
   /* ==================================================================
-     가입 안내
+     소식 — 관련 기사 (제목·요약·원문 링크만)
      ================================================================== */
-  /* ---------- 가입 신청·로그인 (시험판, auth.js) ---------- */
-  function authForm(mode) {
-    var signup = mode === "signup";
-    return '<form class="auth-form" novalidate data-mode="' + mode + '">' +
-      '<div class="field"><label for="f-uid">아이디</label>' +
-      '<input id="f-uid" name="uid" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required aria-describedby="f-uid-help f-uid-err">' +
-      '<p class="help" id="f-uid-help">' + (signup ? "영문 소문자와 숫자로 4~20자" : "가입할 때 정한 아이디") + "</p>" +
-      '<p class="field-err" id="f-uid-err"></p></div>' +
-      '<div class="field"><label for="f-pw">비밀번호</label><div class="pw-wrap">' +
-      '<input id="f-pw" name="pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" maxlength="64" required aria-describedby="f-pw-help f-pw-err">' +
-      '<button type="button" class="pw-toggle" aria-pressed="false" aria-controls="f-pw">보기</button></div>' +
-      '<p class="help" id="f-pw-help">' + (signup ? "8자 이상, 기억하기 쉬운 문장도 좋습니다" : "&nbsp;") + "</p>" +
-      '<p class="field-err" id="f-pw-err"></p></div>' +
-      (signup
-        ? '<div class="field"><label for="f-pw2">비밀번호 확인</label>' +
-          '<input id="f-pw2" name="pw2" type="password" autocomplete="new-password" maxlength="64" required aria-describedby="f-pw2-err">' +
-          '<p class="field-err" id="f-pw2-err"></p></div>'
-        : "") +
-      '<p class="form-err" role="alert"></p>' +
-      '<button class="btn btn-primary btn-xl btn-block" type="submit">' + (signup ? "가입 신청하기" : "로그인") + "</button>" +
-      "</form>";
-  }
-  function memberPanel(me, justSigned) {
-    var d = C.parseISO((me.createdAt || "").slice(0, 10));
-    return '<div class="member-panel" tabindex="-1">' +
-      '<p class="mp-title">' + esc(me.id) + "님, " + (justSigned ? "가입 신청이 접수되었습니다" : "로그인되어 있습니다") + "</p>" +
-      '<p class="mp-text">' + (me.status === "승인 대기"
-        ? "운영진이 신청을 확인한 뒤 승인합니다. 승인되면 이 화면의 상태가 정회원으로 바뀝니다."
-        : "협회 회원으로 등록되어 있습니다.") + "</p>" +
-      '<dl class="info-list"><div><dt>아이디</dt><dd>' + esc(me.id) + "</dd></div>" +
-      "<div><dt>상태</dt><dd>" + esc(me.status) + "</dd></div>" +
-      "<div><dt>신청일</dt><dd>" + (d ? noticeDate(me.createdAt.slice(0, 10)) : "") + "</dd></div></dl>" +
-      '<p class="mp-help">궁금한 점은 ' + esc((S.parent || {}).name || "") + " " + telLink((S.parent || {}).phone) + "로 문의해 주세요.</p>" +
-      '<p class="btn-row"><a class="btn btn-primary" href="profile.html">내 프로필</a><a class="btn btn-outline" href="events.html#monthly">월례회 일정 보기</a>' +
-      '<button type="button" class="btn btn-outline" data-act="logout">로그아웃</button></p></div>';
-  }
-  function bindAuth(box, mode, rerender) {
-    var A2 = N.auth;
-    var lo = box.querySelector('[data-act="logout"]');
-    if (lo) lo.addEventListener("click", function () { A2.logout(); A2.refresh(); rerender(false); });
-    var form = box.querySelector(".auth-form");
-    if (!form) return;
-    var t = form.querySelector(".pw-toggle");
-    t.addEventListener("click", function () {
-      var on = t.getAttribute("aria-pressed") !== "true";
-      t.setAttribute("aria-pressed", String(on));
-      t.textContent = on ? "숨기기" : "보기";
-      form.querySelectorAll('input[type="password"], input[data-pw]').forEach(function (i) { i.type = on ? "text" : "password"; i.setAttribute("data-pw", "1"); });
-    });
-    function setErr(name, msg) {
-      var i = form.querySelector('[name="' + name + '"]');
-      var e = form.querySelector("#f-" + name + "-err");
-      if (e) e.textContent = msg || "";
-      if (i) i.setAttribute("aria-invalid", msg ? "true" : "false");
-      return msg ? i : null;
-    }
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var id = form.uid.value.trim().toLowerCase(), pw = form.pw.value;
-      var formErr = form.querySelector(".form-err");
-      formErr.textContent = "";
-      var first = null;
-      if (mode === "signup") {
-        first = setErr("uid", A2.checkId(id)) || first;
-        first = setErr("pw", A2.checkPw(pw)) || first;
-        first = setErr("pw2", form.pw2.value !== pw ? "비밀번호가 서로 다릅니다." : "") || first;
-      } else {
-        first = setErr("uid", id ? "" : "아이디를 입력해 주세요.") || first;
-        first = setErr("pw", pw ? "" : "비밀번호를 입력해 주세요.") || first;
-      }
-      if (first) { first.focus(); return; }
-      var btn = form.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      var label = btn.textContent;
-      btn.textContent = "확인하는 중";
-      (mode === "signup" ? A2.signup(id, pw) : A2.login(id, pw)).then(function (me) {
-        if (mode === "signup" && N.community) N.community.addJoin(me.id);
-        A2.refresh();
-        rerender(mode === "signup");
-      }).catch(function (err) {
-        formErr.textContent = err.message + (mode === "login" && /맞지 않습니다/.test(err.message) ? " 시험판에서는 가입한 기기와 브라우저에서만 로그인됩니다." : "");
-        btn.disabled = false;
-        btn.textContent = label;
-        (mode === "signup" && /아이디/.test(err.message) ? form.uid : form.pw).focus();
-      });
-    });
-  }
-
-  function renderJoin() {
-    var J = S.join || {};
-    main.innerHTML = N.pageHead("가입 안내", J.summary, "", "ball") +
+  function byDateDesc(a, b) { return String(b.date).localeCompare(String(a.date)); }
+  function renderNews() {
+    var qid = new URLSearchParams(location.search).get("id");
+    if (qid) { location.replace("notice.html?id=" + encodeURIComponent(qid)); return; }   /* 예전 공지 주소 */
+    var list = (((S.news || {}).articles) || []).slice().sort(byDateDesc);
+    main.innerHTML = N.pageHead("관련 기사", "노원구골프협회 소식을 전한 기사입니다. 원문은 언론사 누리집에서 읽을 수 있습니다", "소식", "scorecard") + N.subNav() +
       '<section class="section"><div class="wrap narrow">' +
-      '<dl class="join-list">' +
-      "<div><dt>누가 가입할 수 있나요</dt><dd>" + val(J.target) + "</dd></div>" +
-      '<div><dt>어떻게 가입하나요</dt><dd><ol class="steps">' + (J.steps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></dd></div>" +
-      '<div><dt>회원이 되면</dt><dd><ul class="check-list">' + (J.benefits || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></dd></div>" +
-      "<div><dt>연회비</dt><dd>" + val(J.fee) + "</dd></div>" +
-      "<div><dt>문의</dt><dd>" + (blank(J.contact) ? esc(J.contactFallback) + ' <span class="pending">(협회 문의처 준비 중)</span>' : esc(J.contact)) + "</dd></div>" +
-      "</dl></div></section>" +
-      '<section id="apply" class="section section-soft" aria-labelledby="apply-title"><div class="wrap apply-wrap">' +
-      '<div class="apply-copy"><h2 id="apply-title" class="display">가입 신청</h2>' +
-      '<p class="lead">아이디와 비밀번호만 정하면 신청이 끝납니다.</p>' +
-      (J.protoNotice ? '<p class="proto-note">' + esc(J.protoNotice) + "</p>" : "") +
-      '<p class="apply-login">이미 신청하셨나요? <a href="login.html">로그인</a></p></div>' +
-      '<div class="apply-box"></div></div></section>';
-    var box = main.querySelector(".apply-box");
-    function draw(justSigned) {
-      var me = N.auth && N.auth.current();
-      box.innerHTML = me ? memberPanel(me, justSigned) : authForm("signup");
-      bindAuth(box, "signup", draw);
-      if (justSigned) { var mp = box.querySelector(".member-panel"); if (mp) mp.focus(); }
-    }
-    draw(false);
-  }
-
-  function renderLogin() {
-    var J = S.join || {};
-    main.innerHTML = N.pageHead("로그인", "가입할 때 정한 아이디와 비밀번호를 입력해 주세요") +
-      '<section class="section"><div class="wrap auth-narrow"><div class="apply-box"></div>' +
-      '<p class="apply-login">아직 회원이 아니신가요? <a href="join.html#apply">가입 신청하기</a></p>' +
-      '<p class="apply-login">아이디나 비밀번호를 잊으셨나요? ' + esc((S.parent || {}).name || "") + " " + telLink((S.parent || {}).phone) + "로 문의해 주세요.</p>" +
-      (J.protoNotice ? '<p class="proto-note">' + esc(J.protoNotice) + "</p>" : "") +
+      (list.length
+        ? '<ul class="article-list">' + list.map(function (a) {
+            return '<li class="article"><p class="article-meta"><span>' + noticeDate(a.date) + "</span><span>" + esc(a.outlet) + "</span></p>" +
+              '<h2 class="article-title">' + esc(a.title) + "</h2>" +
+              (blank(a.summary) ? "" : '<p class="article-sum">' + esc(a.summary) + "</p>") +
+              (blank(a.url) ? "" : N.ext(a.url, "원문 보기", "text-link")) + "</li>";
+          }).join("") + "</ul>"
+        : '<p class="empty">기사를 모으고 있습니다.</p>') +
       "</div></section>";
-    var box = main.querySelector(".apply-box");
-    function draw() {
-      var me = N.auth && N.auth.current();
-      box.innerHTML = me ? memberPanel(me, false) : authForm("login");
-      bindAuth(box, "login", draw);
-    }
-    draw();
   }
 
   /* ==================================================================
-     소식 (공지 · 사진)
+     소식 — 협회 활동 (블로그 글 전문 · 영상 · 체육회 링크 · 사진 앨범)
      ================================================================== */
-  function renderNews() {
+  var KIND = { blog: "글", video: "영상", link: "사진자료실", album: "사진 앨범" };
+  function ytId(u) {
+    var m = /(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/.exec(String(u || ""));
+    return m ? m[1] : "";
+  }
+  function hasDetail(a) {
+    return (a.kind === "blog" && (a.body || []).length) || (a.kind === "video" && ytId(a.youtube)) || (a.kind === "album" && (a.photos || []).length);
+  }
+  function renderActivities() {
+    var all = (((S.news || {}).activities) || []).slice().sort(byDateDesc);
+    var qid = new URLSearchParams(location.search).get("id");
+    if (qid) {
+      var a = all.filter(function (x) { return String(x.id) === String(qid); })[0];
+      var body = "";
+      if (a && a.kind === "blog") body = (a.body || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+      if (a && a.kind === "video" && ytId(a.youtube)) {
+        body = '<div class="video' + (a.vertical ? " video-v" : "") + '"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(ytId(a.youtube)) + '" title="' + esc(a.title) + '" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+      }
+      if (a && a.kind === "album") {
+        body = '<ul class="gallery">' + (a.photos || []).map(function (p, i) {
+          return '<li><button type="button" class="gallery-item" data-i="' + i + '"><img src="' + esc(p.src) + '" alt="' + esc(p.caption || a.title) + '" loading="lazy">' +
+            (p.caption ? '<span class="gallery-cap">' + esc(p.caption) + "</span>" : "") + "</button></li>";
+        }).join("") + "</ul>";
+      }
+      var origin = a && (a.url || a.youtube);
+      main.innerHTML = N.pageHead(a ? a.title : "찾는 글이 없습니다", a ? noticeDate(a.date) + " · " + (a.source || "") : "", "소식") +
+        '<section class="section"><div class="wrap narrow prose">' +
+        (a ? body : "<p>주소가 바뀌었거나 지워진 글입니다.</p>") +
+        (a && !blank(origin) ? '<p class="source"><span class="source-k">원문</span> ' + esc(a.source || "") + " (" + esc(a.date) + ") " + N.ext(origin, "원문 보기", "source-link") + "</p>" : "") +
+        '<p class="btn-row"><a class="btn btn-outline" href="activities.html">협회 활동 목록으로</a></p></div></section>';
+      if (a) document.title = a.title + " | " + A.name;
+      main.querySelectorAll(".gallery-item").forEach(function (b) {
+        b.addEventListener("click", function () { var p = a.photos[+b.getAttribute("data-i")]; N.openLightbox(p.src, p.caption, b); });
+      });
+      return;
+    }
+    main.innerHTML = N.pageHead("협회 활동", "월례회·대회 이야기와 영상, 사진을 모았습니다", "소식", "putt") + N.subNav() +
+      '<section class="section"><div class="wrap narrow">' +
+      (all.length
+        ? '<ul class="activity-list">' + all.map(function (a) {
+            var inner = '<span class="act-meta"><span class="act-kind">' + esc(KIND[a.kind] || "글") + "</span><span>" + noticeDate(a.date) + "</span><span>" + esc(a.source || "") + "</span></span>" +
+              '<span class="act-title">' + esc(a.title) + "</span>";
+            if (hasDetail(a)) return '<li><a class="act" href="activities.html?id=' + encodeURIComponent(a.id) + '">' + inner + "</a></li>";
+            var out = a.url || a.youtube;
+            return "<li>" + (blank(out) ? '<div class="act">' + inner + "</div>"
+              : '<a class="act" href="' + esc(out) + '" target="_blank" rel="noopener">' + inner + '<span class="act-out">원문 보기<span class="sr-only"> (새 창)</span></span></a>') + "</li>";
+          }).join("") + "</ul>"
+        : '<p class="empty">활동 소식을 준비하고 있습니다.</p>') +
+      "</div></section>";
+  }
+
+  /* ==================================================================
+     공지사항
+     ================================================================== */
+  function renderNotice() {
     var id = new URLSearchParams(location.search).get("id");
     var notices = sortedNotices();
     if (id) {
       var n = notices.filter(function (x) { return String(x.id) === String(id); })[0];
-      main.innerHTML = N.pageHead(n ? n.title : "찾는 공지가 없습니다", n ? noticeDate(n.date) : "", "공지사항") +
+      main.innerHTML = N.pageHead(n ? n.title : "찾는 공지가 없습니다", n ? noticeDate(n.date) : "") +
         '<section class="section"><div class="wrap narrow prose">' +
         (n ? (n.body || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") : "<p>주소가 바뀌었거나 지워진 공지입니다.</p>") +
-        '<p class="btn-row"><a class="btn btn-outline" href="news.html">공지 목록으로</a></p></div></section>';
+        '<p class="btn-row"><a class="btn btn-outline" href="notice.html">공지 목록으로</a></p></div></section>';
       if (n) document.title = n.title + " | " + A.name;
       return;
     }
-    var photos = S.gallery || [];
-    main.innerHTML = N.pageHead("소식", "협회 공지와 사진을 모았습니다", "", "scorecard") +
-      '<section class="section" aria-labelledby="n-title"><div class="wrap narrow">' +
-      '<h2 id="n-title" class="section-title">공지사항</h2>' + noticeList(notices) + "</div></section>" +
-      '<section class="section section-soft" aria-labelledby="g-title"><div class="wrap">' +
-      '<h2 id="g-title" class="section-title">사진 갤러리</h2>' +
-      (photos.length
-        ? '<ul class="gallery">' + photos.map(function (p, i) {
-            return '<li><button type="button" class="gallery-item" data-i="' + i + '"><img src="' + esc(p.src) + '" alt="' + esc(p.caption || "협회 사진") + '" loading="lazy">' +
-              '<span class="gallery-cap">' + esc(p.caption) + (p.date ? " · " + noticeDate(p.date) : "") + "</span></button></li>";
-          }).join("") + "</ul>"
-        : '<p class="empty">사진을 준비하고 있습니다. 월례회와 대회 사진을 이곳에 모아 올리겠습니다.</p>') +
-      "</div></section>";
-    main.querySelectorAll(".gallery-item").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var p = photos[+b.getAttribute("data-i")];
-        N.openLightbox(p.src, p.caption, b);
-      });
-    });
+    main.innerHTML = N.pageHead("공지사항", "협회가 알려 드리는 소식입니다") +
+      '<section class="section"><div class="wrap narrow">' + noticeList(notices) + "</div></section>";
   }
 
   /* ==================================================================
@@ -557,7 +628,7 @@
   function renderContact() {
     var Ct = S.contact || {}, P = S.parent || {};
     var q = encodeURIComponent(Ct.mapAddress || P.address || "");
-    main.innerHTML = N.pageHead("문의·오시는 길", "궁금한 점은 아래 연락처로 문의해 주세요", "", "path") +
+    main.innerHTML = N.pageHead("문의·오시는 길", "궁금한 점은 아래 연락처로 문의해 주세요", "협회 소개", "path") + N.subNav() +
       '<section class="section"><div class="wrap two-col">' +
       '<div class="card"><h2 class="card-title">' + esc(A.name) + ' 사무국</h2><dl class="info-list">' +
       "<div><dt>주소</dt><dd>" + val(Ct.officeAddress) + "</dd></div>" +
@@ -580,9 +651,8 @@
 
   var R = {
     home: renderHome, greeting: renderGreeting, about: renderAbout, officers: renderOfficers, clubs: renderClubs,
-    community: function () { if (N.community) N.community.renderPage(main); },
-    profile: function () { if (N.community) N.community.renderProfile(main); },
-    rules: renderRules, events: renderEvents, join: renderJoin, login: renderLogin, news: renderNews, contact: renderContact
+    "clubs-status": renderClubStatus, rules: renderRules, events: renderEvents,
+    news: renderNews, activities: renderActivities, notice: renderNotice, contact: renderContact
   };
   if (R[N.page]) R[N.page]();
   document.body.classList.toggle("has-hero", N.page === "home");

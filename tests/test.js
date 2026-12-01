@@ -82,4 +82,38 @@ t("'오늘 하루 보지 않기' 누른 날엔 안 뜨고 다음 날엔 뜸", ()
 });
 t("꺼 두면 안 뜸", () => assert.strictEqual(C.popupActive(Object.assign({}, popup, { enabled: false }), "2026-12-01"), false));
 
+console.log("\n클럽 현황 계산");
+t("권역 인구 합계와 비중", () => {
+  const r = C.regionStats([
+    { name: "가권", dongs: [{ pop: 300 }, { pop: "100" }] },
+    { name: "나권", dongs: [{ pop: 600 }] }
+  ]);
+  assert.strictEqual(r.total, 1000);
+  assert.strictEqual(r.dongs, 3);
+  assert.deepStrictEqual(r.rows.map((x) => [x.pop, x.share]), [[400, 40], [600, 60]]);
+});
+t("실제 노원구 자료: 19개 행정동, 479,643명", () => {
+  global.window = {};
+  require("../data/site-data.js");
+  const r = C.regionStats(global.window.SITE.regions);
+  assert.strictEqual(r.dongs, 19);
+  assert.strictEqual(r.total, 479643);
+  assert.deepStrictEqual(r.rows.map((x) => x.pop), [190129, 97148, 75741, 72055, 44570]);
+  assert.deepStrictEqual(r.rows.map((x) => x.share), [39.6, 20.3, 15.8, 15, 9.3]);
+});
+t("회원 수 순위: 많은 순, 같은 수는 같은 순위, 없는 클럽은 집계 중", () => {
+  const r = C.rankClubs([
+    { name: "가", members: 30 }, { name: "나", members: "" }, { name: "다", members: "50" },
+    { name: "라", members: 30 }, { name: "마", members: "1,200" }
+  ]);
+  assert.deepStrictEqual(r.ranked.map((x) => [x.club.name, x.rank]), [["마", 1], ["다", 2], ["가", 3], ["라", 3]]);
+  assert.deepStrictEqual(r.pending.map((x) => x.name), ["나"]);
+});
+t("출처나 기준일이 비면 숫자를 보이지 않음", () => {
+  assert.strictEqual(C.hasSource({ name: "노원구청", asOf: "2026-09-30" }), true);
+  assert.strictEqual(C.hasSource({ name: "노원구청", asOf: "" }), false);
+  assert.strictEqual(C.hasSource({ name: "", asOf: "2026-09-30" }), false);
+  assert.strictEqual(C.hasSource({ source: "대한골프협회", published: "2026-11-02" }, "published"), true);
+});
+
 console.log("\n모두 통과: " + pass + "개");

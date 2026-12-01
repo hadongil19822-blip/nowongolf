@@ -127,10 +127,49 @@
     return true;
   }
 
+  /* ------------------------------------------------------------------
+     클럽 현황 계산 (브라우저와 테스트에서 함께 씀)
+     ------------------------------------------------------------------ */
+  function toNum(v) {
+    if (v == null) return NaN;
+    var t = String(v).replace(/[,\s명]/g, "");
+    return t === "" ? NaN : Number(t);
+  }
+  /* 권역별 인구 합계와 비중(소수 첫째 자리) */
+  function regionStats(regions) {
+    var rows = (regions || []).map(function (r) {
+      var pop = (r.dongs || []).reduce(function (a, d) { var n = toNum(d.pop); return a + (isNaN(n) ? 0 : n); }, 0);
+      return { name: r.name, pop: pop, dongs: (r.dongs || []).length, goal: toNum(r.goal) };
+    });
+    var total = rows.reduce(function (a, r) { return a + r.pop; }, 0);
+    rows.forEach(function (r) { r.share = total ? Math.round(r.pop / total * 1000) / 10 : 0; });
+    return { rows: rows, total: total, dongs: rows.reduce(function (a, r) { return a + r.dongs; }, 0) };
+  }
+  /* 소속 클럽 회원 수 순위. 같은 수는 같은 순위. 회원 수가 없는 클럽은 pending 으로 */
+  function rankClubs(clubs) {
+    var withN = [], pending = [];
+    (clubs || []).forEach(function (c) {
+      var n = toNum(c.members);
+      if (isNaN(n) || n < 0) pending.push(c); else withN.push({ club: c, members: n });
+    });
+    withN.sort(function (a, b) { return b.members - a.members || String(a.club.name).localeCompare(String(b.club.name), "ko"); });
+    var ranked = withN.map(function (x, i) {
+      var rank = i > 0 && withN[i - 1].members === x.members ? null : i + 1;
+      return { club: x.club, members: x.members, rank: rank };
+    });
+    for (var i = 1; i < ranked.length; i++) if (ranked[i].rank === null) ranked[i].rank = ranked[i - 1].rank;
+    return { ranked: ranked, pending: pending };
+  }
+  /* 숫자와 출처 묶음: 출처 이름이나 기준일이 비면 숫자를 보이지 않음 */
+  function hasSource(src, dateKey) {
+    return !!(src && String(src.name || src.source || "").trim() && String(src[dateKey || "asOf"] || "").trim());
+  }
+
   var core = {
     DAY_NAMES: DAY_NAMES, toISO: toISO, parseISO: parseISO, nthWeekday: nthWeekday,
     daysBetween: daysBetween, upcomingMeetings: upcomingMeetings, formatDate: formatDate,
-    dDayText: dDayText, ruleText: ruleText, popupActive: popupActive
+    dDayText: dDayText, ruleText: ruleText, popupActive: popupActive,
+    regionStats: regionStats, rankClubs: rankClubs, hasSource: hasSource, toNum: toNum
   };
 
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
@@ -175,30 +214,45 @@
      머리말·메뉴
      ------------------------------------------------------------------ */
   var page = document.body.getAttribute("data-page") || "";
-  var ABOUT_GROUP = ["greeting", "about", "officers", "clubs", "rules"];
-
-  function aboutPages() {
-    var list = [
-      { id: "greeting", href: "greeting.html", label: "회장 인사말" },
-      { id: "about", href: "about.html", label: "협회 소개" },
-      { id: "officers", href: "officers.html", label: "임원·조직" },
-      { id: "clubs", href: "clubs.html", label: "소속 클럽" }
-    ];
-    if ((S.rules || []).length) list.push({ id: "rules", href: "rules.html", label: "회칙" });
-    return list;
+  /* 위 메뉴 4개와 하위 메뉴 (수정 기획서 4장) */
+  var GROUPS = {
+    about: {
+      label: "협회 소개",
+      pages: [
+        { id: "greeting", href: "greeting.html", label: "회장 인사말" },
+        { id: "about", href: "about.html", label: "협회 소개" },
+        { id: "officers", href: "officers.html", label: "조직도" },
+        { id: "clubs", href: "clubs.html", label: "소속 클럽" },
+        { id: "clubs-status", href: "clubs-status.html", label: "클럽 현황" },
+        { id: "contact", href: "contact.html", label: "문의·오시는 길" },
+        { id: "rules", href: "rules.html", label: "회칙", when: function () { return (S.rules || []).length > 0; } }
+      ]
+    },
+    news: {
+      label: "소식",
+      pages: [
+        { id: "news", href: "news.html", label: "관련 기사" },
+        { id: "activities", href: "activities.html", label: "협회 활동" }
+      ]
+    }
+  };
+  function groupPages(key) {
+    return (GROUPS[key] ? GROUPS[key].pages : []).filter(function (p) { return !p.when || p.when(); });
+  }
+  function groupOf(id) {
+    for (var k in GROUPS) if (GROUPS[k].pages.some(function (p) { return p.id === id; })) return k;
+    return "";
   }
 
   var MENU = [
-    { id: "about-group", href: "about.html", label: "협회 소개", group: ABOUT_GROUP },
+    { id: "about-group", href: "about.html", label: "협회 소개", group: "about" },
     { id: "events", href: "events.html", label: "대회·월례회" },
-    { id: "join", href: "join.html", label: "가입 안내" },
-    { id: "community", href: "community.html", label: "커뮤니티" },
-    { id: "news", href: "news.html", label: "소식" },
-    { id: "contact", href: "contact.html", label: "문의·오시는 길" }
+    { id: "news-group", href: "news.html", label: "소식", group: "news" },
+    { id: "notice", href: "notice.html", label: "공지사항" }
   ];
 
   function isActive(item) {
-    return item.group ? item.group.indexOf(page) >= 0 : item.id === page;
+    return item.group ? groupOf(page) === item.group : item.id === page;
   }
 
   function brandHTML() {
@@ -221,7 +275,7 @@
     var mobile = MENU.map(function (m) {
       var sub = "";
       if (m.group) {
-        sub = '<ul class="m-sub">' + aboutPages().map(function (p) {
+        sub = '<ul class="m-sub">' + groupPages(m.group).map(function (p) {
           return '<li><a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + esc(p.label) + "</a></li>";
         }).join("") + "</ul>";
         return '<li><span class="m-group">' + esc(m.label) + "</span>" + sub + "</li>";
@@ -234,13 +288,12 @@
       '<div class="wrap header-inner">' + brandHTML() +
       '<nav class="gnb" aria-label="주 메뉴"><ul>' + nav + "</ul></nav>" +
       '<div class="header-actions">' +
-      '<a class="btn btn-sm header-join" href="join.html#apply">가입 신청</a>' +
       '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu">' +
       '<span class="menu-icon" aria-hidden="true"></span><span class="menu-label">메뉴</span></button>' +
       "</div></div>" +
       '<nav id="mobile-menu" class="mobile-menu" aria-label="전체 메뉴" hidden><div class="wrap"><ul>' +
       '<li><a href="index.html"' + (page === "home" ? ' aria-current="page"' : "") + ">처음 화면</a></li>" +
-      mobile + '</ul><div class="m-auth" id="m-auth"></div></div></nav>';
+      mobile + "</ul></div></nav>";
 
     var btn = el.querySelector(".menu-btn");
     var menu = el.querySelector("#mobile-menu");
@@ -276,10 +329,12 @@
     onScroll();
   }
 
-  /* 협회 소개 묶음 페이지의 탭 */
+  /* 묶음 페이지(협회 소개·소식)의 탭 */
   function subNav() {
-    return '<nav class="subnav" aria-label="협회 소개 메뉴"><div class="wrap"><ul>' +
-      aboutPages().map(function (p) {
+    var key = groupOf(page);
+    if (!key) return "";
+    return '<nav class="subnav" aria-label="' + esc(GROUPS[key].label) + ' 메뉴"><div class="wrap"><ul>' +
+      groupPages(key).map(function (p) {
         return '<li><a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + esc(p.label) + "</a></li>";
       }).join("") + "</ul></div></nav>";
   }
@@ -303,7 +358,7 @@
     var el = document.getElementById("site-footer");
     if (!el) return;
     var a = S.association || {}, p = S.parent || {}, L = S.links || {};
-    var links = [{ href: "join.html", label: "가입 안내" }, { href: "contact.html", label: "문의·오시는 길" }]
+    var links = [{ href: "clubs-status.html", label: "클럽 현황" }, { href: "contact.html", label: "문의" }]
       .map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.label) + "</a></li>"; }).join("") +
       Object.keys(L).filter(function (k) { return L[k] && L[k].show && L[k].url; })
         .map(function (k) { return "<li>" + ext(L[k].url, L[k].name) + "</li>"; }).join("");
@@ -438,11 +493,11 @@
   var RV = [
     [".display, .section-title, .profile-title", "rv-line"],
     [".media, .page-figure, .lp-photo, .greeting-photo img", "rv-img"],
-    [".section-head .text-link, .lead, .month, .venues > li, .record-list > li, .steps > li, .notice-box, .join-actions, .lp-quote, .lp-name, .lp-body > .text-link, .vacancy-line, .notice-list > li, .call-card, .cm-card, .cm-tiles > li, .cm-composer, .cm-gate, .card, .club, .officer, .values > li, .timeline > li, .join-list > div, .apply-box, .apply-copy > *, .profile-col, .profile-motto, .fact-row > div, .info-list > div, .meet-list > li, .rule-list > li, .intro, .greeting-text > *, .empty, .section-note, .sub-title, .map, .table tbody tr, .vacancy-list > li, .text-link.rv-solo", "rv"]
+    [".section-head .text-link, .lead, .month, .venues > li, .record-list > li, .steps > li, .notice-box, .cs-actions, .cs-golf, .lp-quote, .lp-name, .lp-body > .text-link, .notice-list > li, .call-card, .card, .club, .values > li, .timeline > li, .bar-row, .org-box, .org-lead, .article, .activity-list > li, .top-row, .profile-col, .profile-motto, .fact-row > div, .info-list > div, .meet-list > li, .rule-list > li, .intro, .greeting-text > *, .empty, .section-note, .sub-title, .map, .table tbody tr, .text-link.rv-solo", "rv"]
   ];
-  /* ---------- 가입 신청 버튼: 골프공이 굴러가 홀에 들어갑니다 ----------
+  /* ---------- 퍼트 버튼(메인 '클럽 현황 전체 보기'): 골프공이 굴러가 홀에 들어갑니다 ----------
      버튼이 화면에 보이는 동안 약 4초마다 되풀이합니다. 마우스를 올리거나 누를 때도 움직입니다.
-     누르면 공이 들어간 뒤(약 0.5초) 가입 신청 화면으로 넘어갑니다. */
+     누르면 공이 들어간 뒤(약 0.5초) 연결된 화면으로 넘어갑니다. */
   function puttBtn(href, label, extra) {
     return '<a class="btn btn-primary btn-putt' + (extra ? " " + extra : "") + '" href="' + esc(href) + '">' +
       '<span class="putt-label">' + esc(label) + "</span>" +
@@ -545,7 +600,17 @@
     getToday: getToday, page: page, pageHead: pageHead, subNav: subNav, openLightbox: openLightbox, animate: animate, motion: animate, puttBtn: puttBtn
   };
 
+  /* 예전 시험판(가입·커뮤니티)이 브라우저에 남긴 계정·글을 지웁니다. 한동안 두었다가 지워도 됩니다 (2026-12-01) */
+  function clearPrototype() {
+    try {
+      ["nowongolf-proto-members", "nowongolf-proto-session", "nowongolf-proto-community-seeded",
+       "nowongolf-proto-community-seen", "nowongolf-proto-community-view"].forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) { /* 저장소를 못 쓰는 브라우저 */ }
+    try { if (root.indexedDB) root.indexedDB.deleteDatabase("nowongolf-proto-community"); } catch (e) { /* 무시 */ }
+  }
+
   renderHeader();
   renderFooter();
+  clearPrototype();
   root.addEventListener("DOMContentLoaded", initPopup);
 })(typeof window !== "undefined" ? window : globalThis);
