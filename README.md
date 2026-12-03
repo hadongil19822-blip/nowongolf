@@ -17,9 +17,10 @@ tests/test.js         ← 날짜·클럽 현황 계산 시험 (node tests/test.j
 ```
 
 ## 지금 배포 상태
-- 주소: https://hadongil19822-blip.github.io/nowongolf/
+- 주소: https://nowongolf.or.kr/
 - 확인용 배포입니다. 모든 페이지에 `<meta name="robots" content="noindex">` 가 들어 있어 검색에 잡히지 않습니다. 정식 공개 때 각 HTML 파일에서 그 한 줄을 지우세요.
 - `data/site-data.js` 의 `[임시 …]` 값도 정식 공개 전에 정리합니다.
+- 도메인: `nowongolf.or.kr` (가비아에서 구입, 2026-12-03 연결). 가비아 DNS에 A 레코드 4개(@ → 185.199.108.153 / 109 / 110 / 111)와 CNAME 1개(www → hadongil19822-blip.github.io.)가 있고, 저장소의 `CNAME` 파일에 도메인이 적혀 있습니다. `CNAME` 파일을 지우면 연결이 끊깁니다.
 - 주소가 바뀌면 각 HTML 의 `og:image` 주소도 함께 바꿉니다.
 
 ## 내 컴퓨터에서 보기
