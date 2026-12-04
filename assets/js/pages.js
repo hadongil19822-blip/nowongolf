@@ -26,9 +26,9 @@
     return (S.organization || []).filter(function (o) { return o.group === group; });
   }
   /* 출처 한 줄: 출처 이름 + 기준일 + 원문 링크 */
-  function sourceLine(parts, url) {
-    return '<p class="source"><span class="source-k">출처</span> ' + parts.filter(function (x) { return !blank(x); }).map(esc).join(" · ") +
-      (blank(url) ? "" : " " + N.ext(url, "원문 보기", "source-link")) + "</p>";
+  /* 출처 한 줄: 출처 이름 + 기준일 + 설명. 데이터의 url 은 관리용이라 화면에는 링크를 달지 않음 (4차 R01~R03) */
+  function sourceLine(parts) {
+    return '<p class="source"><span class="source-k">출처</span> ' + parts.filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</p>";
   }
   function popSource() {
     var P = S.populationSource || {};
@@ -239,7 +239,7 @@
     html += '<section class="section section-line" aria-label="소식과 문의"><div class="wrap two-col">' +
       '<div><div class="section-head"><h2 class="display">공지사항</h2><a class="text-link" href="notice.html">더 보기</a></div>' +
       noticeList(sortedNotices().slice(0, 3)) + "</div>" +
-      '<div><div class="section-head"><h2 class="display">문의</h2><a class="text-link" href="contact.html">오시는 길</a></div>' +
+      '<div><div class="section-head"><h2 class="display">문의</h2><a class="text-link" href="about.html#contact">오시는 길</a></div>' +
       '<div class="call-card"><p class="call-who">' + esc(callWho) + "</p>" +
       '<a class="call-no" href="tel:' + esc(String(callNo || "").replace(/[^0-9]/g, "")) + '">' + esc(callNo) + "</a>" +
       '<p class="call-note">' + (blank(Ct.officePhone) ? "협회 사무국 연락처가 정해지기 전까지 노원구체육회에서 문의를 받습니다." : "평일 낮 시간에 문의해 주세요.") + "</p></div>" +
@@ -318,7 +318,7 @@
       (T.title ? '<h2 class="section-title">' + esc(T.title) + "</h2>" : "") +
       (T.paragraphs || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") +
       (T.signature ? '<p class="story-sign">' + esc(T.signature) + "</p>" : "") +
-      "</article></div></section>";
+      "</article></div></section>" + contactBlock();
   }
 
   /* ==================================================================
@@ -337,12 +337,13 @@
     var title = same ? (groupLabel === "고문단" ? "고문단" : people[0].role) : groupLabel;
     return '<section class="org-box' + (cls ? " " + cls : "") + '"><h3 class="org-title">' + esc(title) +
       (people.length > 1 ? ' <span class="org-count">' + people.length + "명</span>" : "") + "</h3>" +
-      '<ul class="org-people">' + people.map(function (o) { return orgChip(o, !same); }).join("") + "</ul></section>";
+      '<ul class="org-people">' + people.map(function (o) { return orgChip(o, o.role !== title && !(title === "고문단" && same)); }).join("") + "</ul></section>";
   }
+  /* 임원 갈래: team 이 있으면 그 묶음으로(예: 홍보이사·재무이사·기획이사를 '이사' 묶음에), 없으면 직책별 */
   function byRole(people) {
-    var roles = [];
-    people.forEach(function (o) { if (roles.indexOf(o.role) < 0) roles.push(o.role); });
-    return roles.map(function (r) { return people.filter(function (o) { return o.role === r; }); });
+    var keys = [];
+    people.forEach(function (o) { var k = o.team || o.role; if (keys.indexOf(k) < 0) keys.push(k); });
+    return keys.map(function (k) { return people.filter(function (o) { return (o.team || o.role) === k; }); });
   }
   function orgLead(o) {
     return '<div class="org-lead">' + avatar(o, "lg") + '<p class="org-role">' + esc(o.role) + '</p><p class="org-name org-name-lg">' + personName(o) + "</p></div>";
@@ -351,11 +352,13 @@
     var heads = orgPeople("회장단");
     var president = heads.filter(function (o) { return o.role === "회장"; })[0];
     var others = heads.filter(function (o) { return o !== president; });
-    var left = byRole(orgPeople("임원")).map(function (g) { return orgBox(g, g[0].role); }).join("");
+    var left = byRole(orgPeople("임원")).map(function (g) { return orgBox(g, g[0].team || g[0].role); }).join("");
     var right = orgBox(orgPeople("사무국"), "사무국") + orgBox(orgPeople("감사"), "감사") + orgBox(orgPeople("경기"), "경기");
     var all = (S.organization || []);
     var vacant = all.filter(function (o) { return blank(o.name); }).length;
-    main.innerHTML = N.pageHead("조직도", "노원구골프협회를 함께 이끄는 " + (all.length - vacant) + "명입니다", "협회 소개") + N.subNav() +
+    var names = [];                                     /* 두 자리를 맡은 사람은 한 번만 셈 */
+    all.forEach(function (o) { if (!blank(o.name) && names.indexOf(o.name) < 0) names.push(o.name); });
+    main.innerHTML = N.pageHead("조직도", "노원구골프협회를 함께 이끄는 " + names.length + "명입니다", "협회 소개") + N.subNav() +
       '<section class="section"><div class="wrap"><div class="org">' +
       '<div class="org-tier org-top">' + orgBox(orgPeople("고문단"), "고문단") + orgBox(orgPeople("자문"), "자문") + "</div>" +
       (president ? '<div class="org-tier org-spine">' + orgLead(president) + "</div>" : "") +
@@ -375,7 +378,7 @@
     if (!list.length) return "";
     var groups = [];
     list.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
-    return '<section id="clubs" class="section section-line" aria-labelledby="cl-title"><div class="wrap">' +
+    return '<section id="clubs" class="section" aria-labelledby="cl-title"><div class="wrap">' +
       '<h2 id="cl-title" class="section-title">소속 클럽</h2>' +
       '<p class="lead">노원구골프협회에는 ' + N.num(A.clubCount) + "개 클럽이 함께합니다.</p>" +
       groups.map(function (g) {
@@ -413,7 +416,17 @@
     st.rows.forEach(function (r) { goals[r.name] = r.goal; });
     var html = N.pageHead("클럽 현황", "노원구 권역별 인구와 골프 인구, 소속 클럽, 협회가 선정한 TOP10입니다", "협회 소개") + N.subNav();
 
-    /* (1) 권역별 인구 */
+    /* (1) 소속 클럽 */
+    html += clubCards();
+
+    /* (2) 골프 인구 표 */
+    if (okGolf) {
+      html += '<section class="section section-soft" aria-labelledby="gp-title"><div class="wrap">' +
+        '<h2 id="gp-title" class="section-title">' + esc(Gp.title || "노원구 골프 인구") + "</h2>" +
+        golfTable() + golfSource() + "</div></section>";
+    }
+
+    /* (3) 권역별 인구 */
     if (okPop) {
       var max = Math.max.apply(null, st.rows.map(function (r) { return r.pop; }).concat([1]));
       html += '<section class="section" aria-labelledby="rg-title"><div class="wrap">' +
@@ -429,16 +442,6 @@
         '<tr class="total"><th scope="row" data-label="권역">합계</th><td data-label="행정동">' + st.dongs + '개 행정동</td><td data-label="권역 인구" class="num">' + N.num(st.total) + '명</td><td data-label="비중" class="num">100%</td></tr>' +
         "</tbody></table>" + popSource() + "</div></section>";
     }
-
-    /* (2) 골프 인구 표 */
-    if (okGolf) {
-      html += '<section class="section section-soft" aria-labelledby="gp-title"><div class="wrap">' +
-        '<h2 id="gp-title" class="section-title">' + esc(Gp.title || "노원구 골프 인구") + "</h2>" +
-        golfTable() + golfSource() + "</div></section>";
-    }
-
-    /* (3) 소속 클럽 */
-    html += clubCards();
 
     /* (4) 협회가 선정한 TOP10 */
     var rangeRows = regionNames().map(function (rn) {
@@ -495,14 +498,13 @@
     }).join("");
 
     main.innerHTML = N.pageHead("대회·월례회", "월례회 일정과 구청장배·협회장배 대회 기록입니다", "", "flag") +
-      '<section id="monthly" class="section" aria-labelledby="m-title"><div class="wrap">' +
+      '<section id="monthly" class="section" aria-labelledby="m-title"><div class="wrap narrow">' +
       '<h2 id="m-title" class="section-title">월례회</h2>' +
-      '<div class="two-col"><div><h3 class="sub-title">다가오는 일정</h3>' + (meetingList(meets, true) || '<p class="empty">일정을 준비하고 있습니다.</p>') + "</div>" +
-      '<div><h3 class="sub-title">정해진 날</h3><ul class="rule-list">' +
+      '<h3 class="sub-title">다가오는 일정</h3>' + (meetingList(meets, true) || '<p class="empty">일정을 준비하고 있습니다.</p>') +
       (M.rules || []).map(function (r) {
-        return "<li><strong>" + esc(C.ruleText(r)) + "</strong><span>" + [r.time, (blank(r.place) ? "" : r.place + (blank(r.address) ? "" : " (" + r.address + ")")), r.teams].filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</span></li>";
-      }).join("") + "</ul>" +
-      (blank(M.howToApply) ? "" : '<h3 class="sub-title">참가 신청</h3><p>' + esc(M.howToApply) + "</p>") + "</div></div>" +
+        return '<p class="meet-rule">' + esc(C.ruleText(r)) + " " + [r.time, (blank(r.place) ? "" : r.place + (blank(r.address) ? "" : " (" + r.address + ")")), r.teams].filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</p>";
+      }).join("") +
+      (blank(M.howToApply) ? "" : '<p class="meet-rule">' + esc(M.howToApply) + "</p>") +
       "</div></section>" +
       '<div class="section-soft">' + (blank(T.upcoming) ? "" : '<div class="wrap narrow"><p class="notice-box notice-box-top">' + FLAG + "<span><span class=\"sr-only\">다음 대회 </span>" + esc(T.upcoming) + "</span></p></div>") +
       series + "</div>";
@@ -605,23 +607,24 @@
   /* ==================================================================
      문의·오시는 길
      ================================================================== */
-  function renderContact() {
+  /* 문의·오시는 길 (협회 소개 페이지 맨 아래, 4차 R05) */
+  function contactBlock() {
     var Ct = S.contact || {}, P = S.parent || {};
     var q = encodeURIComponent(Ct.mapAddress || P.address || "");
-    main.innerHTML = N.pageHead("문의·오시는 길", "궁금한 점은 아래 연락처로 문의해 주세요", "협회 소개", "path") + N.subNav() +
-      '<section class="section"><div class="wrap two-col">' +
-      '<div class="card"><h2 class="card-title">' + esc(A.name) + ' 사무국</h2><dl class="info-list">' +
+    return '<section id="contact" class="section section-soft" aria-labelledby="ct-title"><div class="wrap">' +
+      '<h2 id="ct-title" class="section-title">문의·오시는 길</h2>' +
+      '<div class="two-col">' +
+      '<div class="card"><h3 class="card-title">' + esc(A.name) + ' 사무국</h3><dl class="info-list">' +
       "<div><dt>주소</dt><dd>" + val(Ct.officeAddress) + "</dd></div>" +
       "<div><dt>전화</dt><dd>" + telLink(Ct.officePhone) + "</dd></div>" +
       "<div><dt>이메일</dt><dd>" + (blank(Ct.officeEmail) ? val("") : '<a href="mailto:' + esc(Ct.officeEmail) + '">' + esc(Ct.officeEmail) + "</a>") + "</dd></div>" +
       "</dl></div>" +
-      '<div class="card"><h2 class="card-title">상위 단체 · ' + esc(P.name) + '</h2><dl class="info-list">' +
+      '<div class="card"><h3 class="card-title">상위 단체 · ' + esc(P.name) + '</h3><dl class="info-list">' +
       "<div><dt>주소</dt><dd>" + val(P.address) + "</dd></div>" +
       "<div><dt>전화</dt><dd>" + telLink(P.phone) + "</dd></div>" +
       "<div><dt>누리집</dt><dd>" + (blank(P.url) ? val("") : N.ext(P.url, P.url.replace(/^https?:\/\//, ""))) + "</dd></div>" +
-      "</dl></div></div></section>" +
-      '<section class="section section-soft" aria-labelledby="map-title"><div class="wrap">' +
-      '<h2 id="map-title" class="section-title">오시는 길</h2>' +
+      "</dl></div></div>" +
+      '<h3 class="sub-title ct-map-title">오시는 길</h3>' +
       '<p class="lead">' + esc(Ct.mapLabel) + " — " + esc(Ct.mapAddress) + "</p>" +
       '<div class="map"><iframe title="' + esc(Ct.mapLabel) + ' 위치 지도" src="https://maps.google.com/maps?q=' + q + '&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>' +
       '<p class="btn-row">' + N.ext("https://map.naver.com/p/search/" + q, "네이버 지도에서 보기", "btn btn-outline") +
@@ -632,7 +635,7 @@
   var R = {
     home: renderHome, greeting: renderGreeting, about: renderAbout, officers: renderOfficers,
     "clubs-status": renderClubStatus, clubs: function () { location.replace("clubs-status.html#clubs"); }, rules: renderRules, events: renderEvents,
-    news: renderNews, activities: renderActivities, notice: renderNotice, contact: renderContact
+    news: renderNews, activities: renderActivities, notice: renderNotice
   };
   if (R[N.page]) R[N.page]();
   document.body.classList.toggle("has-hero", N.page === "home");

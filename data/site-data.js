@@ -83,7 +83,7 @@ window.SITE = {
     photo: "images/president.webp",      // [임시 T22] 협회에서 원본 사진을 받으면 바꾸기
     position: "노원구골프협회 회장",
     name: "김진복",
-    nickname: "이태이",
+    nickname: "",                // 활동명은 화면에 쓰지 않음 (4차 R12)
     nicknameLabel: "활동명",     // 괄호 안 이름 앞에 붙는 말. 비우면 이름만 나옴
     nameEn: "Kim Jin Bok",
     opening: [
@@ -172,8 +172,8 @@ window.SITE = {
     { group: "고문단", role: "고문", name: "이현우", photo: "" },
     { group: "고문단", role: "고문", name: "서종연", photo: "" },
     { group: "고문단", role: "고문", name: "이영기", photo: "" },
-    { group: "자문",   role: "자문위원", name: "소재무", note: "명예교수, 위원장", photo: "" },
-    { group: "회장단", role: "회장", name: "김진복", nickname: "이태이", photo: "images/president.webp" },   // [임시 T22] 사진
+    { group: "자문",   role: "자문위원", name: "소재무", note: "건국대학교 명예교수", photo: "" },   // 4차 R11
+    { group: "회장단", role: "회장", name: "김진복", photo: "images/president.webp" },   // [임시 T22] 사진
     { group: "회장단", role: "수석부회장", name: "선영필", photo: "" },
     { group: "임원",   role: "부회장", name: "이형렬", photo: "" },
     { group: "임원",   role: "부회장", name: "김도경", photo: "" },
@@ -187,12 +187,14 @@ window.SITE = {
     { group: "임원",   role: "이사", name: "신승범", photo: "" },
     { group: "임원",   role: "이사", name: "노대복", photo: "" },
     { group: "임원",   role: "이사", name: "남성철", photo: "" },
-    { group: "임원",   role: "재무이사", name: "김정현", photo: "" },
+    /* 아래 세 사람은 '이사' 묶음 안에 직책을 달고 나옵니다 (team: "이사", 4차 R10). 주현창은 사무국장 자리에도 있습니다 */
+    { group: "임원",   team: "이사", role: "홍보이사", name: "최일운", photo: "" },
+    { group: "임원",   team: "이사", role: "재무이사", name: "김정현", photo: "" },
+    { group: "임원",   team: "이사", role: "기획이사", name: "주현창", photo: "" },
     { group: "사무국", role: "사무국장", name: "전대성", photo: "" },
     { group: "사무국", role: "사무국장", name: "남성진", photo: "" },    // 2026-12-01 기획자 추가
     { group: "사무국", role: "사무국장", name: "주현창", photo: "" },    // 2026-12-03 기획이사에서 옮김 (3차 R01)
     { group: "사무국", role: "기획국장", name: "박보선", photo: "" },
-    { group: "사무국", role: "홍보이사", name: "최일운", photo: "" },    // 2026-12-01 빈자리(홍보국장)에 이름 추가
     { group: "감사",   role: "회계감사", name: "김진영", photo: "" },
     { group: "경기",   role: "경기위원장", name: "손기락", photo: "" }
   ],
@@ -312,18 +314,18 @@ window.SITE = {
       { series: "mayor", round: "제1회", date: "2017-10-27(금)", place: "아도니스CC", result: "" },
       { series: "mayor", round: "제2회", date: "2018-10-08(월)", place: "태릉CC", result: "" },
       { series: "mayor", round: "제3회", date: "2019-05-30(목)", place: "포천 필로스CC", result: "" },
-      { series: "mayor", round: "제4회", note: "협회장배와 함께", date: "2022-10-31(월)", place: "필로스CC (필로스GC)", result: "롱기스트·니어리스트·베스트드레서·최다 참가 동호회 등 시상" },
-      { series: "mayor", round: "제5회", date: "2023-05-30(화) 11:00", place: "라싸골프클럽", result: "" },
+      { series: "mayor", round: "제4회", note: "협회장배와 함께", date: "2022-10-31(월)", place: "필로스CC (필로스GC)", result: "" },
+      { series: "mayor", round: "제5회", date: "2023-05-30(화)", place: "라싸골프클럽", result: "" },
       { series: "mayor", round: "제6회", note: "협회장배와 함께", date: "2024-10-29(화)", place: "썬힐골프클럽 (가평)", result: "" },
-      { series: "mayor", round: "제7회", note: "협회장배와 함께", date: "2025-10-31(금) 11:30", place: "포천 필로스GC", result: "" },
+      { series: "mayor", round: "제7회", note: "협회장배와 함께", date: "2025-10-31(금)", place: "포천 필로스GC", result: "" },
       /* 노원구골프협회장배 (회차는 2026-12-01 2차 요청서 R01). 회차를 모르는 대회는 round 를 비워 둡니다 */
       { series: "assoc", round: "제1회", note: "첫 협회장배", date: "2017-05-31(수)", place: "베어크리크CC", result: "" },
       { series: "assoc", round: "제2회", date: "2018-05-29(화)", place: "필로스CC", result: "" },
       { series: "assoc", round: "제3회", date: "2019-10-29(화)", place: "필로스CC", result: "" },
       { series: "assoc", round: "제4회", note: "스크린골프대회", date: "2021-07 (예선 7/19~8/17)", place: "스크린 (골프존)", result: "" },
-      { series: "assoc", round: "제5회", note: "구청장배와 함께", date: "2022-10-31", place: "필로스GC", result: "" },
-      { series: "assoc", round: "제6회", note: "구청장배와 함께", date: "2024-10-29", place: "썬힐골프클럽", result: "" },
-      { series: "assoc", round: "제7회", note: "구청장배와 함께", date: "2025-10-31", place: "포천 필로스GC", result: "" }
+      { series: "assoc", round: "제5회", note: "구청장배와 함께", date: "2022-10-31(월)", place: "필로스GC", result: "" },
+      { series: "assoc", round: "제6회", note: "구청장배와 함께", date: "2024-10-29(화)", place: "썬힐골프클럽", result: "" },
+      { series: "assoc", round: "제7회", note: "구청장배와 함께", date: "2025-10-31(금)", place: "포천 필로스GC", result: "" }
     ],
         upcoming: ""   // 다음 대회 안내 한 줄. 비워 두면 화면에 나오지 않습니다. 다음 대회가 정해지면 여기에 적으세요
   },

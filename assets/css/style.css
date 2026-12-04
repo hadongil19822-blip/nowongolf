@@ -951,3 +951,11 @@ body.popup-open .to-top, body.menu-open .to-top { display: none; }
   .section .golf-table td::before { content: attr(data-label); flex: 0 0 104px; font-size: 13px; color: var(--ink-3); font-family: var(--font); font-weight: 400; }
   .section .golf-table .num { padding-left: 0; }
 }
+
+/* 대회·월례회: 일정 목록 아래 한 줄 (가운데) */
+.meet-rule { margin-top: 18px; text-align: center; font-size: 14px; color: var(--ink-2); }
+.meet-rule + .meet-rule { margin-top: 6px; }
+/* 협회 소개 맨 아래 문의·오시는 길 */
+#contact .two-col { margin-bottom: 8px; }
+.ct-map-title { margin-top: 40px; }
+#contact .lead { margin-top: 4px; }

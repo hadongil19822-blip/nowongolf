@@ -210,7 +210,6 @@
         { id: "about", href: "about.html", label: "협회 소개" },
         { id: "officers", href: "officers.html", label: "조직도" },
         { id: "clubs-status", href: "clubs-status.html", label: "클럽 현황" },
-        { id: "contact", href: "contact.html", label: "문의·오시는 길" },
         { id: "rules", href: "rules.html", label: "회칙", when: function () { return (S.rules || []).length > 0; } }
       ]
     },
