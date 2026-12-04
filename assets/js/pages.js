@@ -542,6 +542,16 @@
     var m = /(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/.exec(String(u || ""));
     return m ? m[1] : "";
   }
+  /* 블로그 글 문단: 짧은 한 줄은 소제목, '제목\n내용' 꼴은 첫 줄을 굵게, 나머지 줄바꿈은 그대로 */
+  function blogPara(p) {
+    var t = String(p || "");
+    if (t.indexOf("\n") < 0 && t.length <= 15 && !/[.!?。]$/.test(t)) return '<h3 class="prose-h">' + esc(t) + "</h3>";
+    var lines = t.split("\n");
+    if (lines.length > 1 && !/^[·•\-]/.test(lines[0])) {
+      return '<p><strong class="prose-lead">' + esc(lines[0]) + "</strong><br>" + lines.slice(1).map(esc).join("<br>") + "</p>";
+    }
+    return "<p>" + lines.map(esc).join("<br>") + "</p>";
+  }
   function hasDetail(a) {
     return (a.kind === "blog" && (a.body || []).length) || (a.kind === "video" && ytId(a.youtube)) || (a.kind === "album" && (a.photos || []).length);
   }
@@ -551,7 +561,13 @@
     if (qid) {
       var a = all.filter(function (x) { return String(x.id) === String(qid); })[0];
       var body = "";
-      if (a && a.kind === "blog") body = (a.body || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+      if (a && a.kind === "blog") {
+        body = (a.body || []).map(blogPara).join("");
+        var related = a.relatedArticle;
+        if (related && !blank(related.title) && !blank(related.url)) {
+          body += '<p class="source"><span class="source-k">관련 기사</span> ' + N.ext(related.url, related.title, "text-link") + "</p>";
+        }
+      }
       if (a && a.kind === "video" && ytId(a.youtube)) {
         body = '<div class="video' + (a.vertical ? " video-v" : "") + '"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(ytId(a.youtube)) + '" title="' + esc(a.title) + '" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
       }
