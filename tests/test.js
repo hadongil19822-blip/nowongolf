@@ -82,6 +82,16 @@ t("'오늘 하루 보지 않기' 누른 날엔 안 뜨고 다음 날엔 뜸", ()
 });
 t("꺼 두면 안 뜸", () => assert.strictEqual(C.popupActive(Object.assign({}, popup, { enabled: false }), "2026-12-01"), false));
 
+console.log("\n2027년 월례회 (넷째 주 화요일, 3~11월)");
+const m2027 = { from: "2027-03-01", until: "2027-11-30", rules: [{ week: 4, day: "화", place: "클럽모우CC", time: "12:00 티업", teams: "10팀" }], exceptions: [] };
+t("12월~2월은 없고 다음 월례회는 2027-03-23", () => {
+  const list = C.upcomingMeetings(m2027, d("2026-12-04"), 12);
+  assert.deepStrictEqual(list.map((x) => iso(x.date)), ["2027-03-23", "2027-04-27", "2027-05-25", "2027-06-22", "2027-07-27", "2027-08-24", "2027-09-28", "2027-10-26", "2027-11-23"]);
+  assert.strictEqual(list[0].time, "12:00 티업");
+  assert.strictEqual(list[0].teams, "10팀");
+});
+t("기간이 끝나면 일정이 없음", () => assert.strictEqual(C.upcomingMeetings(m2027, d("2027-11-24"), 4).length, 0));
+
 console.log("\n클럽 현황 계산");
 t("권역 인구 합계와 비중", () => {
   const r = C.regionStats([
@@ -100,14 +110,6 @@ t("실제 노원구 자료: 19개 행정동, 479,643명", () => {
   assert.strictEqual(r.total, 479643);
   assert.deepStrictEqual(r.rows.map((x) => x.pop), [190129, 97148, 75741, 72055, 44570]);
   assert.deepStrictEqual(r.rows.map((x) => x.share), [39.6, 20.3, 15.8, 15, 9.3]);
-});
-t("회원 수 순위: 많은 순, 같은 수는 같은 순위, 없는 클럽은 집계 중", () => {
-  const r = C.rankClubs([
-    { name: "가", members: 30 }, { name: "나", members: "" }, { name: "다", members: "50" },
-    { name: "라", members: 30 }, { name: "마", members: "1,200" }
-  ]);
-  assert.deepStrictEqual(r.ranked.map((x) => [x.club.name, x.rank]), [["마", 1], ["다", 2], ["가", 3], ["라", 3]]);
-  assert.deepStrictEqual(r.pending.map((x) => x.name), ["나"]);
 });
 t("출처나 기준일이 비면 숫자를 보이지 않음", () => {
   assert.strictEqual(C.hasSource({ name: "노원구청", asOf: "2026-09-30" }), true);

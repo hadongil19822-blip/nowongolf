@@ -38,6 +38,18 @@
     var G = S.golfPopulation || {};
     return sourceLine([G.source + (blank(G.published) ? "" : " (" + G.published + " 발표)"), G.method], G.url);
   }
+  /* 노원구 골프 인구 표 (첫 화면·클럽 현황 함께 씀) */
+  function golfTable(cls) {
+    var G = S.golfPopulation || {};
+    if (!C.hasSource(G, "published") || !(G.rows || []).length) return "";
+    return '<table class="golf-table' + (cls ? " " + cls : "") + '"><caption class="sr-only">' + esc(G.title || "노원구 골프 인구") + "</caption>" +
+      '<thead><tr><th scope="col">구분</th><th scope="col" class="num">전국 조사 추정치</th><th scope="col" class="num">전국 비율</th><th scope="col" class="num">노원구 추산</th></tr></thead><tbody>' +
+      G.rows.map(function (r) {
+        return '<tr><th scope="row"><span class="gt-label">' + esc(r.label) + '</span><span class="gt-desc">' + esc(r.desc) + "</span></th>" +
+          '<td class="num" data-label="전국 조사 추정치">' + esc(r.national) + '</td><td class="num" data-label="전국 비율">' + esc(r.rate) + "</td>" +
+          '<td class="num gt-nowon" data-label="노원구 추산">' + esc(r.nowon) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
   function valuesGrid() {
     return '<ul class="values">' + ((S.about || {}).values || []).map(function (v) {
       return '<li class="value"><span class="value-icon">' + (N.ICONS[v.icon] || "") + "</span>" +
@@ -45,7 +57,7 @@
     }).join("") + "</ul>";
   }
   function meetingKind(m) {
-    return [m.place, m.kind].filter(function (x) { return !blank(x); }).map(esc).join(" · ");
+    return [m.place, m.time, m.teams].filter(function (x) { return !blank(x); }).map(esc).join(" · ");
   }
   function meetingList(items, flagFirst) {
     var list = items;
@@ -163,8 +175,9 @@
       '<div class="hero-shade" aria-hidden="true"></div>' +
       '<div class="wrap hero-inner"><div class="hero-copy">' +
       '<h1 id="hero-title">' + titleLines.map(function (t) { return '<span class="line"><span>' + esc(t) + "</span></span>"; }).join("") + "</h1>" +
-      '<p class="hero-lead">' + String(A.subTagline || "").split(/,\s+/).map(function (t, i, a) { return '<span class="nb">' + esc(t) + (i < a.length - 1 ? "," : "") + "</span>"; }).join(" ") + "</p>" +
+      '<p class="hero-lead">' + (Array.isArray(A.subTagline) ? A.subTagline : String(A.subTagline || "").split(/\n/)).map(function (t) { return '<span class="nb">' + esc(t) + "</span>"; }).join(" ") + "</p>" +
       "</div>" +
+      (golfTable() ? '<div class="hero-golf"><p class="hero-golf-t">' + esc((S.golfPopulation || {}).title || "노원구 골프 인구") + "</p>" + golfTable("golf-table-hero") + golfSource() + "</div>" : "") +
       '<div class="hero-rail">' +
       (next
         ? '<a class="rail-item rail-next" href="#meet"><span class="rail-label">' + FLAG + "다음 월례회</span>" +
@@ -179,12 +192,13 @@
 
     /* 월례회: 달력 띠와 장소 */
     html += '<section id="meet" class="section" aria-labelledby="meet-title"><div class="wrap">' +
-      '<div class="section-head"><h2 id="meet-title" class="display">' + (n && KO_COUNT[n] ? "한 달에 " + KO_COUNT[n] + " 번, 함께 라운드합니다" : "함께 라운드합니다") + "</h2>" +
+      '<div class="section-head"><h2 id="meet-title" class="display">' + (n === 1 ? esc(C.ruleText(M.rules[0])) + ", 함께 라운드합니다" : n && KO_COUNT[n] ? "한 달에 " + KO_COUNT[n] + " 번, 함께 라운드합니다" : "함께 라운드합니다") + "</h2>" +
       '<a class="text-link" href="events.html#monthly">월례회 일정</a></div>' +
       monthStrip(M, next ? next.date : today) +
-      '<ul class="venues">' + (M.rules || []).map(function (r) {
+      '<ul class="venues' + (n === 1 ? " venues-one" : "") + '">' + (M.rules || []).map(function (r) {
         return '<li><span class="vn-when">' + esc(C.ruleText(r)) + '</span><span class="vn-place">' + esc(r.place) + "</span>" +
-          (blank(r.kind) ? "" : '<span class="vn-kind">' + esc(r.kind) + "</span>") + "</li>";
+          '<span class="vn-kind">' + [r.time, r.teams, r.kind].filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</span>" +
+          (blank(r.address) ? "" : '<span class="vn-addr">' + esc(r.address) + "</span>") + "</li>";
       }).join("") + "</ul>" +
       (blank(M.howToApply) ? "" : '<p class="section-note">' + esc(M.howToApply) + "</p>") +
       "</div></section>";
@@ -240,22 +254,17 @@
     var st = C.regionStats(S.regions);
     var okPop = st.total > 0 && C.hasSource(S.populationSource, "asOf");
     var Gp = S.golfPopulation || {};
-    var okGolf = C.hasSource(Gp, "published");
+    var okGolf = C.hasSource(Gp, "published") && (Gp.rows || []).length > 0;
     if (!okPop && !okGolf) return "";
     var max = Math.max.apply(null, st.rows.map(function (r) { return r.pop; }).concat([1]));
-    var top = C.rankClubs(blank(S.clubMembersAsOf) ? [] : S.clubs).ranked.slice(0, 3);
     return '<section class="section section-soft cs-home" aria-labelledby="cs-title"><div class="wrap split split-cs">' +
       '<div class="split-copy">' +
       '<h2 id="cs-title" class="display">클럽 현황</h2>' +
       (okPop ? '<p class="lead">노원구 5개 권역, ' + st.dongs + "개 행정동에 " + N.num(st.total) + "명이 삽니다.</p>" : "") +
       (okGolf
-        ? '<div class="cs-golf"><p class="cs-golf-k">골프 경험 인구</p><p class="cs-golf-v">약 <span data-count="' + Math.round(C.toNum(Gp.value) / 10000) + '">' + Math.round(C.toNum(Gp.value) / 10000) + "</span>만 명</p>" +
-          '<p class="cs-golf-sub">최근 3년, 추정</p></div>'
-        : "") +
-      (top.length
-        ? '<ol class="cs-top">' + top.map(function (x) {
-            return '<li><span class="cs-top-r">' + x.rank + '위</span><span class="cs-top-n">' + esc(x.club.name) + '</span><span class="cs-top-m">' + N.num(x.members) + "명</span></li>";
-          }).join("") + "</ol>"
+        ? '<dl class="cs-golf">' + (Gp.rows || []).slice(0, 2).map(function (r) {
+            return '<div><dt class="cs-golf-k">' + esc(r.label) + '</dt><dd class="cs-golf-v">' + esc(r.nowon) + '</dd><dd class="cs-golf-sub">' + esc(r.desc) + "</dd></div>";
+          }).join("") + "</dl>"
         : "") +
       '<div class="cs-actions">' + N.puttBtn("clubs-status.html", "클럽 현황 전체 보기") + "</div>" +
       "</div>" +
@@ -303,27 +312,13 @@
      협회 소개
      ================================================================== */
   function renderAbout() {
-    var B = S.about || {}, P = S.parent || {};
+    var T = (S.about || {}).story || {};
     main.innerHTML = N.pageHead("협회 소개", A.slogan, "협회 소개", "bag") + N.subNav() +
-      '<section class="section"><div class="wrap narrow">' +
-      '<p class="intro">' + esc(B.intro) + "</p>" +
-      '<dl class="fact-row"><div><dt>소속 클럽</dt><dd>' + N.num(A.clubCount) + "개</dd></div>" +
-      "<div><dt>회원</dt><dd>" + N.num(A.memberCount) + "명</dd></div>" +
-      "<div><dt>소속</dt><dd>" + esc(P.name) + "</dd></div></dl></div></section>" +
-      '<section class="section section-soft" aria-labelledby="v-title"><div class="wrap">' +
-      '<h2 id="v-title" class="section-title">네 가지 가치</h2>' + valuesGrid() + "</div></section>" +
-      '<section class="section" aria-labelledby="h-title"><div class="wrap narrow">' +
-      '<h2 id="h-title" class="section-title">연혁</h2><ol class="timeline">' +
-      (B.history || []).map(function (h) {
-        return '<li><span class="tl-when">' + esc(h.when) + '</span><span class="tl-what">' + esc(h.text) + "</span></li>";
-      }).join("") + "</ol></div></section>" +
-      '<section class="section section-soft" aria-labelledby="p-title"><div class="wrap narrow">' +
-      '<h2 id="p-title" class="section-title">역대 회장</h2>' +
-      '<table class="table pres-table"><thead><tr><th scope="col">대</th><th scope="col">이름</th><th scope="col">임기</th></tr></thead><tbody>' +
-      (B.presidents || []).slice().reverse().map(function (p, i) {
-        var per = String(p.period || "").replace(/[–-]\s*$/, "– 확인 중");
-        return '<tr' + (i === 0 ? ' class="is-now"' : "") + '><th scope="row" data-label="대">' + esc(p.term) + (i === 0 ? ' <span class="now-tag">지금 회장</span>' : "") + '</th><td data-label="이름">' + val(p.name, "확인 중") + '</td><td data-label="임기">' + val(per, "확인 중") + "</td></tr>";
-      }).join("") + "</tbody></table></div></section>";
+      '<section class="section"><div class="wrap narrow"><article class="story">' +
+      (T.title ? '<h2 class="section-title">' + esc(T.title) + "</h2>" : "") +
+      (T.paragraphs || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") +
+      (T.signature ? '<p class="story-sign">' + esc(T.signature) + "</p>" : "") +
+      "</article></div></section>";
   }
 
   /* ==================================================================
@@ -374,22 +369,24 @@
   /* ==================================================================
      소속 클럽
      ================================================================== */
-  /* 소속 클럽 카드 (클럽 현황 화면의 순위표 바로 아래) */
+  /* 소속 클럽: 동별 산하클럽단체 (클럽 현황 화면) */
   function clubCards() {
     var list = S.clubs || [];
-    var left = Math.max(0, (A.clubCount || 0) - list.length);
+    if (!list.length) return "";
+    var groups = [];
+    list.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
     return '<section id="clubs" class="section section-line" aria-labelledby="cl-title"><div class="wrap">' +
       '<h2 id="cl-title" class="section-title">소속 클럽</h2>' +
       '<p class="lead">노원구골프협회에는 ' + N.num(A.clubCount) + "개 클럽이 함께합니다.</p>" +
-      '<ul class="club-grid">' +
-      list.map(function (c) {
-        return '<li class="club"><h3>' + esc(c.name) + "</h3>" + (blank(c.fullName) ? "" : '<p class="club-full">' + esc(c.fullName) + "</p>") +
-          '<dl class="info-list"><div><dt>권역</dt><dd>' + val(c.region) + "</dd></div>" +
-          "<div><dt>주로 치는 곳</dt><dd>" + val(c.course) + "</dd></div>" +
-          "<div><dt>클럽 대표</dt><dd>" + val(c.leader) + "</dd></div>" +
-          "<div><dt>회원 수</dt><dd>" + (blank(S.clubMembersAsOf) || isNaN(C.toNum(c.members)) ? '<span class="pending">집계 중</span>' : N.num(c.members) + "명") + "</dd></div></dl></li>";
-      }).join("") + "</ul>" +
-      (left ? '<p class="notice-box">나머지 ' + left + "개 클럽 정보는 준비 중입니다.</p>" : "") +
+      groups.map(function (g) {
+        return '<div class="club-group"><h3 class="sub-title">' + esc(g || "") + '</h3><ul class="club-grid">' +
+          list.filter(function (c) { return c.group === g; }).map(function (c) {
+            return '<li class="club"><h4 class="club-name">' + esc(c.name) + "</h4>" +
+              (blank(c.pro) ? "" : '<p class="club-full">프로 ' + esc(c.pro) + "</p>") +
+              '<dl class="info-list"><div><dt>대표전화</dt><dd>' + telLink(c.phone) + "</dd></div></dl>" +
+              (blank(c.url) ? "" : '<p class="club-go">' + N.ext(c.url, "바로가기", "text-link") + "</p>") + "</li>";
+          }).join("") + "</ul></div>";
+      }).join("") +
       "</div></section>";
   }
 
@@ -410,15 +407,11 @@
     var st = C.regionStats(S.regions);
     var okPop = st.total > 0 && C.hasSource(S.populationSource, "asOf");
     var Gp = S.golfPopulation || {};
-    var okGolf = C.hasSource(Gp, "published");
-    var asOf = S.clubMembersAsOf;
-    var rk = C.rankClubs(blank(asOf) ? [] : S.clubs);
-    var pending = blank(asOf) ? (S.clubs || []) : rk.pending;
-    var left = Math.max(0, (A.clubCount || 0) - (S.clubs || []).length);
+    var okGolf = C.hasSource(Gp, "published") && (Gp.rows || []).length > 0;
     var T = S.top10 || {};
     var goals = {};
     st.rows.forEach(function (r) { goals[r.name] = r.goal; });
-    var html = N.pageHead("클럽 현황", "노원구 권역별 인구와 소속 클럽, 협회가 선정한 TOP10입니다", "협회 소개") + N.subNav();
+    var html = N.pageHead("클럽 현황", "노원구 권역별 인구와 골프 인구, 소속 클럽, 협회가 선정한 TOP10입니다", "협회 소개") + N.subNav();
 
     /* (1) 권역별 인구 */
     if (okPop) {
@@ -437,30 +430,15 @@
         "</tbody></table>" + popSource() + "</div></section>";
     }
 
-    /* (2) 골프 경험 인구 */
+    /* (2) 골프 인구 표 */
     if (okGolf) {
-      html += '<section class="section section-soft" aria-labelledby="gp-title"><div class="wrap narrow">' +
-        '<h2 id="gp-title" class="section-title">노원구 골프 인구</h2>' +
-        '<p class="golf-stat">' + esc(Gp.label) + "</p>" + golfSource() + "</div></section>";
+      html += '<section class="section section-soft" aria-labelledby="gp-title"><div class="wrap">' +
+        '<h2 id="gp-title" class="section-title">' + esc(Gp.title || "노원구 골프 인구") + "</h2>" +
+        golfTable() + golfSource() + "</div></section>";
     }
 
-    /* (3) 소속 클럽 회원 수 순위 */
-    html += '<section class="section" aria-labelledby="rk-title"><div class="wrap narrow">' +
-      '<h2 id="rk-title" class="section-title">소속 클럽 회원 수 순위</h2>' +
-      '<p class="rank-asof">' + (blank(asOf) ? "회원 수를 집계하고 있습니다" : "회원 수 집계 기준일: " + esc(asOf) + " (" + esc(S.clubMembersBy || "노원구골프협회 집계") + ")") + "</p>" +
-      (rk.ranked.length
-        ? '<table class="table rank-table"><thead><tr><th scope="col">순위</th><th scope="col">클럽</th><th scope="col">권역</th><th scope="col" class="num">회원 수</th></tr></thead><tbody>' +
-          rk.ranked.map(function (x) {
-            return '<tr><td data-label="순위" class="rank-n">' + x.rank + '</td><th scope="row" data-label="클럽">' + esc(x.club.name) + '</th><td data-label="권역">' + val(x.club.region) + '</td><td data-label="회원 수" class="num">' + N.num(x.members) + "명</td></tr>";
-          }).join("") + "</tbody></table>"
-        : "") +
-      (pending.length
-        ? '<ul class="rank-pending">' + pending.map(function (c) {
-            return '<li><span class="rp-name">' + esc(c.name) + '</span><span class="rp-region">' + val(c.region, "권역 확인 중") + '</span><span class="pending">집계 중</span></li>';
-          }).join("") + "</ul>"
-        : "") +
-      (left ? '<p class="rank-note">나머지 ' + left + "개 소속 클럽은 정보를 받는 대로 더합니다.</p>" : "") +
-      "</div></section>" + clubCards();
+    /* (3) 소속 클럽 */
+    html += clubCards();
 
     /* (4) 협회가 선정한 TOP10 */
     var rangeRows = regionNames().map(function (rn) {
@@ -501,7 +479,7 @@
      ================================================================== */
   function renderEvents() {
     var T = S.tournaments || {}, M = S.monthly || {};
-    var meets = C.upcomingMeetings(M, today, 6);
+    var meets = C.upcomingMeetings(M, today, M.showCount || 6);
     var series = (T.series || []).map(function (s) {
       var rows = (T.list || []).filter(function (t) { return t.series === s.id; }).slice().reverse();
       if (!rows.length) return "";
@@ -522,7 +500,7 @@
       '<div class="two-col"><div><h3 class="sub-title">다가오는 일정</h3>' + (meetingList(meets, true) || '<p class="empty">일정을 준비하고 있습니다.</p>') + "</div>" +
       '<div><h3 class="sub-title">정해진 날</h3><ul class="rule-list">' +
       (M.rules || []).map(function (r) {
-        return "<li><strong>" + esc(C.ruleText(r)) + "</strong><span>" + [r.place, r.kind].filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</span></li>";
+        return "<li><strong>" + esc(C.ruleText(r)) + "</strong><span>" + [r.time, (blank(r.place) ? "" : r.place + (blank(r.address) ? "" : " (" + r.address + ")")), r.teams].filter(function (x) { return !blank(x); }).map(esc).join(" · ") + "</span></li>";
       }).join("") + "</ul>" +
       (blank(M.howToApply) ? "" : '<h3 class="sub-title">참가 신청</h3><p>' + esc(M.howToApply) + "</p>") + "</div></div>" +
       "</div></section>" +

@@ -66,7 +66,7 @@
         var d = nthWeekday(y, m, +r.week, r.day);
         if (!d) return;
         var iso = toISO(d);
-        var item = { date: d, place: r.place || "", kind: r.kind || "", memo: "", cancelled: false };
+        var item = { date: d, place: r.place || "", kind: r.kind || "", time: r.time || "", teams: r.teams || "", address: r.address || "", memo: "", cancelled: false };
         var ex = byDate[iso];
         if (ex) {
           used[iso] = true;
@@ -91,8 +91,10 @@
       list.push({ date: d, place: ex.place || "", kind: ex.kind || "", memo: ex.memo || "추가 일정", cancelled: false });
     });
 
+    var from = parseISO(monthly && monthly.from), until = parseISO(monthly && monthly.until);
     return list
       .filter(function (it) { return daysBetween(today, it.date) >= 0; })
+      .filter(function (it) { return (!from || it.date >= from) && (!until || it.date <= until); })
       .sort(function (a, b) { return a.date - b.date; })
       .slice(0, count);
   }
@@ -145,21 +147,6 @@
     rows.forEach(function (r) { r.share = total ? Math.round(r.pop / total * 1000) / 10 : 0; });
     return { rows: rows, total: total, dongs: rows.reduce(function (a, r) { return a + r.dongs; }, 0) };
   }
-  /* 소속 클럽 회원 수 순위. 같은 수는 같은 순위. 회원 수가 없는 클럽은 pending 으로 */
-  function rankClubs(clubs) {
-    var withN = [], pending = [];
-    (clubs || []).forEach(function (c) {
-      var n = toNum(c.members);
-      if (isNaN(n) || n < 0) pending.push(c); else withN.push({ club: c, members: n });
-    });
-    withN.sort(function (a, b) { return b.members - a.members || String(a.club.name).localeCompare(String(b.club.name), "ko"); });
-    var ranked = withN.map(function (x, i) {
-      var rank = i > 0 && withN[i - 1].members === x.members ? null : i + 1;
-      return { club: x.club, members: x.members, rank: rank };
-    });
-    for (var i = 1; i < ranked.length; i++) if (ranked[i].rank === null) ranked[i].rank = ranked[i - 1].rank;
-    return { ranked: ranked, pending: pending };
-  }
   /* 숫자와 출처 묶음: 출처 이름이나 기준일이 비면 숫자를 보이지 않음 */
   function hasSource(src, dateKey) {
     return !!(src && String(src.name || src.source || "").trim() && String(src[dateKey || "asOf"] || "").trim());
@@ -169,7 +156,7 @@
     DAY_NAMES: DAY_NAMES, toISO: toISO, parseISO: parseISO, nthWeekday: nthWeekday,
     daysBetween: daysBetween, upcomingMeetings: upcomingMeetings, formatDate: formatDate,
     dDayText: dDayText, ruleText: ruleText, popupActive: popupActive,
-    regionStats: regionStats, rankClubs: rankClubs, hasSource: hasSource, toNum: toNum
+    regionStats: regionStats, hasSource: hasSource, toNum: toNum
   };
 
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }

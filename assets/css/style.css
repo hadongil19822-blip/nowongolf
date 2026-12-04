@@ -624,7 +624,7 @@ body[data-page="home"] .site-header:not(.is-scrolled) .gnb a:hover { background:
   .brand-ko { font-size: 16px; }
 }
 
-/* 첫 화면 보조 문장: 쉼표 뒤에서 항상 두 줄로 나눕니다 */
+/* 첫 화면 보조 문장: 데이터에 적은 줄 그대로 나눕니다 */
 .nb { display: inline-block; }
 .hero-lead .nb { display: block; }
 
@@ -861,3 +861,93 @@ a.act:hover .act-title { color: var(--green); }
 .to-top[hidden] { display: none !important; }
 body.popup-open .to-top, body.menu-open .to-top { display: none; }
 @media (max-width: 640px) { .to-top { right: 14px; bottom: 14px; } }
+
+/* =====================================================================
+   첫 화면 골프 인구 표 (PC: 오른쪽 위 하늘 자리 / 휴대폰: 첫 화면 바로 아래 세 줄 카드)
+   ===================================================================== */
+.hero-golf { position: absolute; top: 148px; right: 0; width: min(540px, 44%); padding: 18px 20px 14px;
+  background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: var(--r-lg); color: var(--ink); }
+.hero-inner { position: relative; }
+.hero-golf-t { margin-bottom: 8px; font-family: var(--serif); font-size: 17px; letter-spacing: -0.02em; color: var(--hero-ink); }
+.golf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.golf-table th, .golf-table td { padding: 9px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid rgba(17, 19, 21, 0.1); }
+.golf-table thead th { padding-top: 0; font-size: 12px; font-weight: 400; color: var(--ink-3); border-bottom-color: rgba(17, 19, 21, 0.3); }
+.golf-table .num { text-align: right; padding-left: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.golf-table tbody th { font-weight: 400; }
+.gt-label { display: block; font-weight: 600; }
+.gt-desc { display: block; font-size: 12px; color: var(--ink-3); }
+.gt-nowon { font-family: "MaruBuri", var(--font); font-weight: 600; font-size: 15px; color: var(--hero-ink); }
+.hero-golf .source { margin-top: 8px; font-size: 11.5px; line-height: 1.55; }
+.hero-golf .source-k { font-size: 11px; line-height: 16px; }
+/* 클럽 현황 화면의 표 */
+.section .golf-table { font-size: 14px; border-top: 1px solid var(--ink); }
+.section .golf-table thead th { padding-top: 12px; border-bottom-color: var(--line); }
+.section .golf-table th, .section .golf-table td { padding: 13px 0; border-bottom-color: var(--line); }
+.section .golf-table .gt-nowon { font-size: 17px; color: var(--ink); }
+.section .golf-table .num { padding-left: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-golf { animation: rise 900ms var(--ease) 600ms both; }
+}
+@media (max-width: 1100px) { .hero-golf { width: min(480px, 50%); } }
+
+/* 월례회 장소가 한 곳일 때 */
+.venues-one { grid-template-columns: 1fr; }
+.venues-one li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.vn-addr { font-size: 13px; color: var(--ink-3); }
+.venues-one .vn-when { order: 1; }
+.venues-one .vn-place { order: 2; }
+.venues-one .vn-kind { order: 3; }
+.venues-one .vn-addr { order: 4; }
+
+/* 협회 소개 글 */
+.story { font-size: 16px; line-height: 1.9; color: var(--ink-2); }
+.story p + p { margin-top: 1.1em; }
+.story-sign { margin-top: 2em !important; text-align: right; font-family: "MaruBuri", var(--font); font-weight: 600; font-size: 17px; color: var(--ink); }
+
+/* 소속 클럽: 동별 묶음 */
+.club-group + .club-group { margin-top: 28px; }
+.club-group .sub-title { margin-bottom: 10px; }
+.club-name { font-family: "MaruBuri", var(--font); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; margin-bottom: 8px; }
+.club .info-list { margin-top: 6px; }
+.club-go { margin-top: 14px; font-size: 14px; }
+.club-grid { margin-bottom: 0; }
+
+/* 휴대폰: 첫 화면 숫자 줄이 잘리지 않게 (다음 월례회 한 줄 전체, 아래 두 칸), 골프 인구는 세 줄 카드 */
+@media (max-width: 760px) {
+  .hero { height: auto; min-height: 0; max-height: none; }
+  .hero-inner { min-height: max(640px, 100svh); padding-top: 112px; }
+  .hero-shade { background:
+    linear-gradient(to top, rgba(8, 26, 18, 0.94) 0%, rgba(8, 26, 18, 0.82) 48%, rgba(8, 26, 18, 0.35) 62%, rgba(8, 26, 18, 0) 72%),
+    linear-gradient(100deg, rgba(247, 239, 226, 0.9) 0%, rgba(247, 239, 226, 0.62) 30%, rgba(247, 239, 226, 0) 56%); }
+  .hero-rail { flex-wrap: wrap; row-gap: 16px; margin-top: 40px; }
+  .rail-next { flex: 1 0 100%; padding-right: 0; }
+  .rail-value { font-size: 30px; white-space: nowrap; }
+  .rail-sub { white-space: nowrap; }
+  .rail-stats { flex: 1 0 100%; padding-top: 14px; border-top: 1px solid rgba(243, 247, 242, 0.22); }
+  .rail-stats .rail-item { flex: 1; padding: 0 0 0 16px; }
+  .rail-stats .rail-item:first-child { padding-left: 0; border-left: 0; }
+  .rail-note { display: none; }
+  .hero-golf { position: static; order: 3; width: auto; margin-top: 24px; padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .hero-golf-t { color: var(--on-photo); }
+  .golf-table-hero, .golf-table-hero tbody, .golf-table-hero tr, .golf-table-hero th, .golf-table-hero td { display: block; width: 100%; }
+  .golf-table-hero thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .golf-table-hero tbody { display: grid; gap: 8px; }
+  .golf-table-hero tr { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 2px 0; padding: 12px 14px; border-radius: var(--r); background: rgba(255, 255, 255, 0.9); }
+  .golf-table-hero th, .golf-table-hero td { padding: 0; border: 0; }
+  .golf-table-hero tbody th { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .golf-table-hero .gt-nowon { grid-column: 2 / span 2; grid-row: 1; font-size: 17px; text-align: right; }
+  .golf-table-hero td.num:not(.gt-nowon) { grid-row: 2; width: auto; padding-left: 0; font-size: 12px; color: var(--ink-3); text-align: right; }
+  .golf-table-hero td.num:nth-of-type(1)::before { content: "전국 "; }
+  .golf-table-hero td.num:nth-of-type(2)::before { content: "\00a0·\00a0"; }
+  .hero-golf .source { color: var(--on-photo-2); }
+  .hero-golf .source-k { color: var(--on-photo); border-color: rgba(243, 247, 242, 0.4); }
+  .hero-golf .source-link { color: var(--on-photo); }
+  .section .golf-table thead { display: none; }
+  .section .golf-table, .section .golf-table tbody, .section .golf-table tr, .section .golf-table th, .section .golf-table td { display: block; width: 100%; }
+  .section .golf-table tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .section .golf-table th, .section .golf-table td { padding: 2px 0; border: 0; text-align: left; }
+  .section .golf-table td { display: flex; gap: 10px; }
+  .section .golf-table td::before { content: attr(data-label); flex: 0 0 104px; font-size: 13px; color: var(--ink-3); font-family: var(--font); font-weight: 400; }
+  .section .golf-table .num { padding-left: 0; }
+}
