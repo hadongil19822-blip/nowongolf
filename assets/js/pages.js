@@ -372,25 +372,22 @@
   /* ==================================================================
      소속 클럽
      ================================================================== */
-  /* 소속 클럽: 동별 산하클럽단체 (클럽 현황 화면) */
+  /* 소속 클럽 (클럽 현황 화면). 클럽 수(clubCount)보다 적으면 남은 자리를 '선정 중'으로 */
   function clubCards() {
     var list = S.clubs || [];
-    if (!list.length) return "";
-    var groups = [];
-    list.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
+    var left = Math.max(0, (A.clubCount || 0) - list.length);
     return '<section id="clubs" class="section" aria-labelledby="cl-title"><div class="wrap">' +
       '<h2 id="cl-title" class="section-title">소속 클럽</h2>' +
-      '<p class="lead">노원구골프협회에는 ' + N.num(A.clubCount) + "개 클럽이 함께합니다.</p>" +
-      groups.map(function (g) {
-        return '<div class="club-group"><h3 class="sub-title">' + esc(g || "") + '</h3><ul class="club-grid">' +
-          list.filter(function (c) { return c.group === g; }).map(function (c) {
-            return '<li class="club"><h4 class="club-name">' + esc(c.name) + "</h4>" +
-              (blank(c.pro) ? "" : '<p class="club-full">프로 ' + esc(c.pro) + "</p>") +
-              '<dl class="info-list"><div><dt>대표전화</dt><dd>' + telLink(c.phone) + "</dd></div></dl>" +
-              (blank(c.url) ? "" : '<p class="club-go">' + N.ext(c.url, "바로가기", "text-link") + "</p>") + "</li>";
-          }).join("") + "</ul></div>";
+      '<p class="lead">노원구골프협회 소속 클럽입니다.</p>' +
+      '<ul class="club-grid">' +
+      list.map(function (c) {
+        return '<li class="club"><h3 class="club-name">' + esc(c.name) + "</h3>" +
+          (blank(c.pro) ? "" : '<p class="club-full">프로 ' + esc(c.pro) + "</p>") +
+          '<dl class="info-list"><div><dt>대표전화</dt><dd>' + telLink(c.phone) + "</dd></div></dl>" +
+          (blank(c.url) ? "" : '<p class="club-go">' + N.ext(c.url, "바로가기", "text-link") + "</p>") + "</li>";
       }).join("") +
-      "</div></section>";
+      (left ? '<li class="club club-empty"><p class="club-name">선정 중</p><p class="club-full">나머지 소속 클럽은 선정 중입니다.</p></li>' : "") +
+      "</ul></div></section>";
   }
 
   /* ==================================================================
@@ -398,6 +395,12 @@
      ================================================================== */
   function slot(item, extra) {
     var empty = blank(item.name);
+    if (!empty && (!blank(item.phone) || !blank(item.pro))) {     /* 대표 골프연습장처럼 전화·바로가기가 있는 칸 */
+      return '<li><div class="slot slot-rich"><span class="slot-name">' + esc(item.name) + "</span>" +
+        (blank(item.pro) ? "" : '<span class="slot-sub">프로 ' + esc(item.pro) + "</span>") +
+        '<span class="slot-row">' + (blank(item.phone) ? "" : '<span class="slot-tel">' + telLink(item.phone) + "</span>") +
+        (blank(item.url) ? "" : N.ext(item.url, "바로가기", "slot-go")) + "</span></div></li>";
+    }
     var inner = empty ? '<span class="slot-name">선정 중</span>' : '<span class="slot-name">' + esc(item.name) + "</span>";
     inner += extra || "";
     if (!empty && !blank(item.url)) {
@@ -490,7 +493,7 @@
         '<h2 id="s-' + esc(s.id) + '" class="section-title">' + esc(s.name) + "</h2>" +
         (s.info ? '<p class="lead">' + esc(s.info) + "</p>" : "") +
         '<ol class="record-list record-list-full">' + rows.map(function (t) {
-          return '<li><span class="rc-round">' + (blank(t.round) ? '<span class="rc-noround">회차 미표기</span>' : esc(t.round)) + (t.note ? '<span class="cup-note">' + esc(t.note) + "</span>" : "") + "</span>" +
+          return '<li><span class="rc-round"><span class="rc-round-n">' + (blank(t.round) ? '<span class="rc-noround">회차 미표기</span>' : esc(t.round)) + "</span>" + (t.note ? '<span class="cup-note">' + esc(t.note) + "</span>" : "") + "</span>" +
             '<span class="rc-date">' + val(t.date, "준비 중") + "</span>" +
             '<span class="rc-place">' + val(t.place, "준비 중") + "</span>" +
             (blank(t.result) ? "" : '<span class="rc-result">' + esc(t.result) + "</span>") + "</li>";

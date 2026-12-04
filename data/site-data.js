@@ -200,22 +200,13 @@ window.SITE = {
   ],
 
   /* ---------------------------------------------------------------
-     6. 소속 클럽 (3차 R03, 2026-12-03 기획자) — 동별 산하클럽단체
-     - group: 묶음 이름(적은 순서대로 화면에 묶여 나옵니다)
-     - pro: 프로 이름(있으면), phone: 대표전화, url: 바로가기(새 창)
+     6. 소속 클럽 (5차 R01, 2026-12-04 기획자) — 화랑 골프연습장 한 곳. 나머지 자리는 '선정 중'
+     - pro: 프로 이름(있으면), phone: 대표전화(휴대폰에서 누르면 전화), url: 바로가기(새 창)
+     - 새 클럽이 정해지면 줄을 복사해 더하세요
      --------------------------------------------------------------- */
   clubs: [
-    { group: "공릉동 산하클럽단체", name: "GDR태릉골프 실내연습장", pro: "", phone: "02-975-7113", url: "https://naver.me/5Hkmvjh9" },
-    { group: "공릉동 산하클럽단체", name: "화랑 골프연습장(인도어)", pro: "윤성기", phone: "010-6391-7293",
-      url: "https://kimcaddie.com/shop/%ED%99%94%EB%9E%91%ED%9A%8C%EA%B4%80%EA%B3%A8%ED%94%84%EC%97%B0%EC%8A%B5%EC%9E%A5-%EC%84%9C%EC%9A%B8-%EB%85%B8%EC%9B%90%EA%B5%AC-%EA%B3%B5%EB%A6%89%EB%8F%99" },
-    { group: "월계동 산하클럽단체", name: "버디골프클럽 실내연습장", pro: "", phone: "02-910-8456", url: "https://naver.me/55PVYiJN" },
-    { group: "월계동 산하클럽단체", name: "아이두 GDR 골프아카데미 실내연습장", pro: "", phone: "02-525-5651", url: "https://naver.me/xRhB40H2" },
-    { group: "하계동 산하클럽단체", name: "하계골프연습장 실내", pro: "", phone: "02-948-2077", url: "https://naver.me/xydNgVan" },
-    { group: "하계동 산하클럽단체", name: "골프존파크 실내연습장", pro: "", phone: "02-948-2800", url: "https://naver.me/5WORaNj7" },
-    { group: "중계동 산하클럽단체", name: "에이스골프 실내연습장", pro: "", phone: "02-934-1872", url: "https://naver.me/xZj6Mg3A" },
-    { group: "중계동 산하클럽단체", name: "골프다원 실내골프연습장", pro: "", phone: "02-977-1368", url: "https://naver.me/FlcFMf5B" },
-    { group: "상계동 산하클럽단체", name: "보이스캐디.제이골프스튜디오", pro: "", phone: "02-939-0725", url: "https://naver.me/5MVO4818" },
-    { group: "상계동 산하클럽단체", name: "드림골프 아카데미 실내연습장", pro: "", phone: "02-933-3833", url: "https://naver.me/xLWIarAe" }
+    { name: "화랑 골프연습장(인도어)", pro: "윤성기", phone: "010-6391-7293",
+      url: "https://kimcaddie.com/shop/%ED%99%94%EB%9E%91%ED%9A%8C%EA%B4%80%EA%B3%A8%ED%94%84%EC%97%B0%EC%8A%B5%EC%9E%A5-%EC%84%9C%EC%9A%B8-%EB%85%B8%EC%9B%90%EA%B5%AC-%EA%B3%B5%EB%A6%89%EB%8F%99" }
   ],
 
   /* ---------------------------------------------------------------
@@ -267,12 +258,18 @@ window.SITE = {
      --------------------------------------------------------------- */
   top10: {
     note: "TOP10은 노원구골프협회가 활동과 협찬을 보고 선정합니다.",
-    ranges: [                                  // 대표 골프연습장: 권역마다 A·B 두 칸
-      { region: "상계권", slot: "A", name: "", url: "" }, { region: "상계권", slot: "B", name: "", url: "" },
-      { region: "중계권", slot: "A", name: "", url: "" }, { region: "중계권", slot: "B", name: "", url: "" },
-      { region: "공릉권", slot: "A", name: "", url: "" }, { region: "공릉권", slot: "B", name: "", url: "" },
-      { region: "월계권", slot: "A", name: "", url: "" }, { region: "월계권", slot: "B", name: "", url: "" },
-      { region: "하계권", slot: "A", name: "", url: "" }, { region: "하계권", slot: "B", name: "", url: "" }
+    ranges: [                                  // 대표 골프연습장: 권역마다 A·B 두 칸 (5차 R01, 2026-12-04 기획자)
+      { region: "상계권", slot: "A", name: "보이스캐디.제이골프스튜디오", phone: "02-939-0725", url: "https://naver.me/5MVO4818" },
+      { region: "상계권", slot: "B", name: "드림골프 아카데미 실내연습장", phone: "02-933-3833", url: "https://naver.me/xLWIarAe" },
+      { region: "중계권", slot: "A", name: "에이스골프 실내연습장", phone: "02-934-1872", url: "https://naver.me/xZj6Mg3A" },
+      { region: "중계권", slot: "B", name: "골프다원 실내골프연습장", phone: "02-977-1368", url: "https://naver.me/FlcFMf5B" },
+      { region: "공릉권", slot: "A", name: "GDR태릉골프 실내연습장", phone: "02-975-7113", url: "https://naver.me/5Hkmvjh9" },
+      { region: "공릉권", slot: "B", name: "화랑 골프연습장(인도어)", pro: "윤성기", phone: "010-6391-7293",
+        url: "https://kimcaddie.com/shop/%ED%99%94%EB%9E%91%ED%9A%8C%EA%B4%80%EA%B3%A8%ED%94%84%EC%97%B0%EC%8A%B5%EC%9E%A5-%EC%84%9C%EC%9A%B8-%EB%85%B8%EC%9B%90%EA%B5%AC-%EA%B3%B5%EB%A6%89%EB%8F%99" },
+      { region: "월계권", slot: "A", name: "버디골프클럽 실내연습장", phone: "02-910-8456", url: "https://naver.me/55PVYiJN" },
+      { region: "월계권", slot: "B", name: "아이두 GDR 골프아카데미 실내연습장", phone: "02-525-5651", url: "https://naver.me/xRhB40H2" },
+      { region: "하계권", slot: "A", name: "하계골프연습장 실내", phone: "02-948-2077", url: "https://naver.me/xydNgVan" },
+      { region: "하계권", slot: "B", name: "골프존파크 실내연습장", phone: "02-948-2800", url: "https://naver.me/5WORaNj7" }
     ],
     bands: [                                   // 대표 골프 밴드동아리 10칸 (순서대로 보임, 번호는 붙지 않음)
       { name: "스웩(SWAG)골프클럽", url: "" },

@@ -959,3 +959,31 @@ body.popup-open .to-top, body.menu-open .to-top { display: none; }
 #contact .two-col { margin-bottom: 8px; }
 .ct-map-title { margin-top: 40px; }
 #contact .lead { margin-top: 4px; }
+
+/* 소속 클럽: 남은 자리 '선정 중' 카드 (5차 R01) */
+.club-empty { border-style: dashed; background: transparent; display: flex; flex-direction: column; justify-content: center; }
+.club-empty .club-name { color: var(--ink-3); font-family: var(--font); font-weight: 500; font-size: 16px; }
+/* TOP10 대표 골프연습장: 이름 + 프로 + 대표전화 + 바로가기 */
+.slot-rich { flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; }
+.slot-rich .slot-name { font-weight: 600; }
+.slot-sub { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.slot-row { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13px; font-weight: 400; }
+.slot-tel a { color: var(--green); }
+.slot-go { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.slot-go:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+/* 휴대폰 (5차 R02·R03) */
+@media (max-width: 640px) {
+  /* 월례회 장소 줄: 왼쪽부터 '매월 넷째 주 화요일 → 장소 → 티업·팀 → 주소' */
+  .venues-one li { justify-content: flex-start; }
+  .venues-one .vn-when { margin-left: 0; }
+  /* 대회 표: 한 회차를 '회차 날짜 · 설명 / 장소' 두 줄로 */
+  .record-list-full li { grid-template-columns: 56px auto 1fr; column-gap: 10px; row-gap: 2px; align-items: baseline; }
+  .record-list-full .rc-round { display: contents; }
+  .record-list-full .rc-round-n { grid-column: 1; grid-row: 1; }
+  .record-list-full .rc-date { grid-column: 2; grid-row: 1; }
+  .record-list-full .cup-note { grid-column: 3; grid-row: 1; display: block; margin: 0; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .record-list-full .cup-note::before { content: "· "; }
+  .record-list-full .rc-place { grid-column: 2 / -1; grid-row: 2; }
+  .record-list-full .rc-result { grid-column: 2 / -1; }
+}
