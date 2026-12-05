@@ -51,12 +51,11 @@ window.SITE = {
     ball:      { src: "images/detail-ball.webp",      small: "images/detail-ball-560.webp",      alt: "이슬 맺힌 잔디 위 티에 올려진 골프공" },
     path:      { src: "images/path-morning.webp",     small: "images/path-morning-960.webp",     alt: "아침 안개 속 소나무 사이로 이어지는 골프장 길" },
     bag:       { src: "images/bag-terrace.webp",      small: "images/bag-terrace-960.webp",      alt: "연습 그린 옆 벤치 곁에 세워 둔 골프백" },
-    putt:      { src: "images/putt-roll.webp",        small: "images/putt-roll-960.webp",        alt: "이슬 맺힌 그린 위 홀 가까이 놓인 골프공" }
-    /* 클럽 현황·조직도·공지사항 머리 배너 (6차 R03). 기획자 배너 파일(nowon-golf-banners-v2.zip)을 images/ 에 넣은 뒤 아래 줄의 // 를 지우면 나옵니다
-    clubs:     { src: "images/clubs-banner.webp",     small: "images/clubs-banner-mobile.webp",     alt: "아침 페어웨이를 함께 걷는 네 명의 동호인" },
-    officers:  { src: "images/officers-banner.webp",  small: "images/officers-banner-mobile.webp",  alt: "소나무 숲과 연습 그린을 배경으로 홀로 선 녹색 골프백" },
-    notice:    { src: "images/notice-banner.webp",    small: "images/notice-banner-mobile.webp",    alt: "골프장 옆 나무 테이블 위에 펼쳐진 빈 노트와 녹색 연필, 골프공" }
-    */
+    putt:      { src: "images/putt-roll.webp",        small: "images/putt-roll-960.webp",        alt: "이슬 맺힌 그린 위 홀 가까이 놓인 골프공" },
+    /* 클럽 현황·조직도·공지사항 머리 배너 (6차 R03, 기획자 배너 nowon-golf-banners-v2) */
+    clubs:     { src: "images/clubs-status-banner.webp", small: "images/clubs-status-banner-mobile.webp", alt: "골프채를 한 자루씩 들고 아침 페어웨이를 함께 걷는 네 명의 동호인" },
+    officers:  { src: "images/officers-banner.webp",     small: "images/officers-banner-mobile.webp",     alt: "소나무 숲과 연습 그린을 배경으로 함께 담긴 골프채와 짙은 녹색 골프백" },
+    notice:    { src: "images/notice-banner.webp",       small: "images/notice-banner-mobile.webp",       alt: "골프장 옆 나무 테이블 위에 펼쳐진 빈 노트와 녹색 연필, 골프공" }
   },
 
   /* 상위 단체 */
@@ -210,7 +209,7 @@ window.SITE = {
      - 새 클럽이 정해지면 줄을 복사해 더하세요
      --------------------------------------------------------------- */
   clubs: [
-    { name: "화랑 골프연습장(인도어)", pro: "윤성기", phone: "010-6391-7293",
+    { name: "화랑 골프연습장(인도어)", pro: "윤성기(회장 및 대의원)", phone: "010-6391-7293",
       url: "https://kimcaddie.com/shop/%ED%99%94%EB%9E%91%ED%9A%8C%EA%B4%80%EA%B3%A8%ED%94%84%EC%97%B0%EC%8A%B5%EC%9E%A5-%EC%84%9C%EC%9A%B8-%EB%85%B8%EC%9B%90%EA%B5%AC-%EA%B3%B5%EB%A6%89%EB%8F%99" }
   ],
 
@@ -269,7 +268,7 @@ window.SITE = {
       { region: "중계권", slot: "A", name: "에이스골프 실내연습장", phone: "02-934-1872", url: "https://naver.me/xZj6Mg3A" },
       { region: "중계권", slot: "B", name: "골프다원 실내골프연습장", phone: "02-977-1368", url: "https://naver.me/FlcFMf5B" },
       { region: "공릉권", slot: "A", name: "GDR태릉골프 실내연습장", phone: "02-975-7113", url: "https://naver.me/5Hkmvjh9" },
-      { region: "공릉권", slot: "B", name: "화랑 골프연습장(인도어)", pro: "윤성기", phone: "010-6391-7293",
+      { region: "공릉권", slot: "B", name: "화랑 골프연습장(인도어)", pro: "윤성기(회장 및 대의원)", phone: "010-6391-7293",
         url: "https://kimcaddie.com/shop/%ED%99%94%EB%9E%91%ED%9A%8C%EA%B4%80%EA%B3%A8%ED%94%84%EC%97%B0%EC%8A%B5%EC%9E%A5-%EC%84%9C%EC%9A%B8-%EB%85%B8%EC%9B%90%EA%B5%AC-%EA%B3%B5%EB%A6%89%EB%8F%99" },
       { region: "월계권", slot: "A", name: "버디골프클럽 실내연습장", phone: "02-910-8456", url: "https://naver.me/55PVYiJN" },
       { region: "월계권", slot: "B", name: "아이두 GDR 골프아카데미 실내연습장", phone: "02-525-5651", url: "https://naver.me/xRhB40H2" },
