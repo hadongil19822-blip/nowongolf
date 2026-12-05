@@ -35,7 +35,7 @@ window.SITE = {
     ],
     heroLead: "노원구골프협회는 노원구체육회 회원종목단체입니다. 매월 넷째 주 화요일 월례회와 노원구청장배 골프대회를 엽니다.",  // 메인 첫 화면 소개 문장
     foundedYear: 2017,                                          // 출범 연도 (2017년 1월 노원구체육회 인준)
-    clubCount: 10,                                              // 소속 클럽 수 (협회 확정)
+    clubCount: 10,                                              // 산하클럽단체 수 (협회 확정)
     memberCount: 2081,                                          // 회원 수 (협회 확정)
     registrationNo: "130-82-93844",                             // [임시 T18] 고유번호 (조회 사이트 대표자가 이영기로 남아 있음)
     logo: "images/logo.svg"                                     // 협회 엠블럼 (2026-11-29 협회 제공). 비우면 기본 깃발 모양으로 표시
@@ -52,6 +52,11 @@ window.SITE = {
     path:      { src: "images/path-morning.webp",     small: "images/path-morning-960.webp",     alt: "아침 안개 속 소나무 사이로 이어지는 골프장 길" },
     bag:       { src: "images/bag-terrace.webp",      small: "images/bag-terrace-960.webp",      alt: "연습 그린 옆 벤치 곁에 세워 둔 골프백" },
     putt:      { src: "images/putt-roll.webp",        small: "images/putt-roll-960.webp",        alt: "이슬 맺힌 그린 위 홀 가까이 놓인 골프공" }
+    /* 클럽 현황·조직도·공지사항 머리 배너 (6차 R03). 기획자 배너 파일(nowon-golf-banners-v2.zip)을 images/ 에 넣은 뒤 아래 줄의 // 를 지우면 나옵니다
+    clubs:     { src: "images/clubs-banner.webp",     small: "images/clubs-banner-mobile.webp",     alt: "아침 페어웨이를 함께 걷는 네 명의 동호인" },
+    officers:  { src: "images/officers-banner.webp",  small: "images/officers-banner-mobile.webp",  alt: "소나무 숲과 연습 그린을 배경으로 홀로 선 녹색 골프백" },
+    notice:    { src: "images/notice-banner.webp",    small: "images/notice-banner-mobile.webp",    alt: "골프장 옆 나무 테이블 위에 펼쳐진 빈 노트와 녹색 연필, 골프공" }
+    */
   },
 
   /* 상위 단체 */
@@ -200,7 +205,7 @@ window.SITE = {
   ],
 
   /* ---------------------------------------------------------------
-     6. 소속 클럽 (5차 R01, 2026-12-04 기획자) — 화랑 골프연습장 한 곳. 나머지 자리는 '선정 중'
+     6. 산하클럽단체 (5차 R01·6차 R01, 기획자) — 화랑 골프연습장 한 곳. 나머지 자리는 '선정 중'
      - pro: 프로 이름(있으면), phone: 대표전화(휴대폰에서 누르면 전화), url: 바로가기(새 창)
      - 새 클럽이 정해지면 줄을 복사해 더하세요
      --------------------------------------------------------------- */

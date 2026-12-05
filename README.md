@@ -61,14 +61,14 @@ python3 -m http.server 8000
 
 ## 메뉴
 - 위 메뉴 4개: 협회 소개 · 대회·월례회 · 소식 · 공지사항
-- 협회 소개 아래: 회장 인사말, 협회 소개(기획자가 준 글 + 맨 아래 문의·오시는 길), 조직도(`officers.html`), 클럽 현황(`clubs-status.html`, 소속 클럽 → 골프 인구 → 5개 권역 → TOP10), 회칙(원문을 넣으면)
+- 협회 소개 아래: 회장 인사말, 협회 소개(기획자가 준 글 + 맨 아래 문의·오시는 길), 조직도(`officers.html`), 클럽 현황(`clubs-status.html`, 산하클럽단체 → 골프 인구 → 5개 권역 → TOP10), 회칙(원문을 넣으면)
 - 위 메뉴의 '협회 소개'·'소식'은 마우스를 올리면(터치 화면은 한 번 누르면) 하위 메뉴가 펼쳐집니다. 본문 위 탭 줄도 그대로 있습니다.
-- 예전 `clubs.html` 은 클럽 현황의 소속 클럽 자리(`clubs-status.html#clubs`)로, `contact.html` 은 협회 소개의 문의·오시는 길 자리(`about.html#contact`)로 넘어갑니다.
+- 예전 `clubs.html` 은 클럽 현황의 산하클럽단체 자리(`clubs-status.html#clubs`)로, `contact.html` 은 협회 소개의 문의·오시는 길 자리(`about.html#contact`)로 넘어갑니다.
 - 모든 화면에 '맨 위로' 버튼이 있습니다(조금 내리면 오른쪽 아래에 나타남).
 - 소식 아래: 관련 기사(`news.html`), 협회 활동(`activities.html`)
 - 공지사항: `notice.html` (예전 `news.html?id=` 주소는 여기로 넘어감)
 
 ## 클럽 현황
-- 권역별 인구(`regions`), 골프 인구 표(`golfPopulation`, 메인 첫 화면 오른쪽 위에도 나옴), 소속 클럽(동별 산하클럽단체 10곳, `clubs`), 협회가 선정한 TOP10(`top10`).
+- 권역별 인구(`regions`), 골프 인구 표(`golfPopulation`, 메인 첫 화면 오른쪽 위에도 나옴), 산하클럽단체(동별 산하클럽단체 10곳, `clubs`), 협회가 선정한 TOP10(`top10`).
 - 숫자 바로 아래에 출처·기준일·링크가 보입니다. 출처나 기준일을 비우면 숫자가 화면에서 사라집니다.
 - 권역 합계·비중 계산은 `common.js` 의 `regionStats` 이고, 월례회 날짜 계산(기간 `from`·`until` 포함)과 함께 `node tests/test.js` 로 시험합니다.

@@ -185,7 +185,7 @@
           '<span class="rail-sub">' + (blank(next.place) ? "" : esc(next.place) + " · ") + esc(C.dDayText(next.date, today)) + "</span></a>"
         : "") +
       '<dl class="rail-stats">' +
-      '<div class="rail-item"><dt class="rail-label">소속 클럽</dt><dd class="rail-value"><span data-count="' + (A.clubCount || 0) + '">' + N.num(A.clubCount) + "</span><small>개</small></dd></div>" +
+      '<div class="rail-item"><dt class="rail-label">산하클럽단체</dt><dd class="rail-value"><span data-count="' + (A.clubCount || 0) + '">' + N.num(A.clubCount) + "</span><small>개</small></dd></div>" +
       '<div class="rail-item"><dt class="rail-label">회원</dt><dd class="rail-value"><span data-count="' + (A.memberCount || 0) + '">' + N.num(A.memberCount) + "</span><small>명</small></dd></div></dl>" +
       '<p class="rail-note">' + esc(P.relation) + "</p></div>" +
       "</div></section>";
@@ -358,7 +358,7 @@
     var vacant = all.filter(function (o) { return blank(o.name); }).length;
     var names = [];                                     /* 두 자리를 맡은 사람은 한 번만 셈 */
     all.forEach(function (o) { if (!blank(o.name) && names.indexOf(o.name) < 0) names.push(o.name); });
-    main.innerHTML = N.pageHead("조직도", "노원구골프협회를 함께 이끄는 " + names.length + "명입니다", "협회 소개") + N.subNav() +
+    main.innerHTML = N.pageHead("조직도", "노원구골프협회를 함께 이끄는 " + names.length + "명입니다", "협회 소개", "officers") + N.subNav() +
       '<section class="section"><div class="wrap"><div class="org">' +
       '<div class="org-tier org-top">' + orgBox(orgPeople("고문단"), "고문단") + orgBox(orgPeople("자문"), "자문") + "</div>" +
       (president ? '<div class="org-tier org-spine">' + orgLead(president) + "</div>" : "") +
@@ -370,15 +370,14 @@
   }
 
   /* ==================================================================
-     소속 클럽
+     산하클럽단체
      ================================================================== */
-  /* 소속 클럽 (클럽 현황 화면). 클럽 수(clubCount)보다 적으면 남은 자리를 '선정 중'으로 */
+  /* 산하클럽단체 (클럽 현황 화면). 클럽 수(clubCount)보다 적으면 남은 자리를 '선정 중'으로 */
   function clubCards() {
     var list = S.clubs || [];
     var left = Math.max(0, (A.clubCount || 0) - list.length);
     return '<section id="clubs" class="section" aria-labelledby="cl-title"><div class="wrap">' +
-      '<h2 id="cl-title" class="section-title">소속 클럽</h2>' +
-      '<p class="lead">노원구골프협회 소속 클럽입니다.</p>' +
+      '<h2 id="cl-title" class="section-title">산하클럽단체</h2>' +
       '<ul class="club-grid">' +
       list.map(function (c) {
         return '<li class="club"><h3 class="club-name">' + esc(c.name) + "</h3>" +
@@ -386,7 +385,7 @@
           '<dl class="info-list"><div><dt>대표전화</dt><dd>' + telLink(c.phone) + "</dd></div></dl>" +
           (blank(c.url) ? "" : '<p class="club-go">' + N.ext(c.url, "바로가기", "text-link") + "</p>") + "</li>";
       }).join("") +
-      (left ? '<li class="club club-empty"><p class="club-name">선정 중</p><p class="club-full">나머지 소속 클럽은 선정 중입니다.</p></li>' : "") +
+      (left ? '<li class="club club-empty"><p class="club-name">선정 중</p><p class="club-full">나머지 산하클럽단체는 선정 중입니다.</p></li>' : "") +
       "</ul></div></section>";
   }
 
@@ -417,9 +416,9 @@
     var T = S.top10 || {};
     var goals = {};
     st.rows.forEach(function (r) { goals[r.name] = r.goal; });
-    var html = N.pageHead("클럽 현황", "노원구 권역별 인구와 골프 인구, 소속 클럽, 협회가 선정한 TOP10입니다", "협회 소개") + N.subNav();
+    var html = N.pageHead("클럽 현황", "노원구 권역별 인구와 골프 인구, 산하클럽단체, 협회가 선정한 TOP10입니다", "협회 소개", "clubs") + N.subNav();
 
-    /* (1) 소속 클럽 */
+    /* (1) 산하클럽단체 */
     html += clubCards();
 
     /* (2) 골프 인구 표 */
@@ -619,7 +618,7 @@
       if (n) document.title = n.title + " | " + A.name;
       return;
     }
-    main.innerHTML = N.pageHead("공지사항", "협회가 알려 드리는 소식입니다") +
+    main.innerHTML = N.pageHead("공지사항", "협회가 알려 드리는 소식입니다", "", "notice") +
       '<section class="section"><div class="wrap narrow">' + noticeList(notices) + "</div></section>";
   }
 

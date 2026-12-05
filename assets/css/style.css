@@ -293,7 +293,7 @@ body.popup-open, body.menu-open { overflow: hidden; }
 .table thead th { font-size: 13px; font-weight: 400; color: var(--ink-3); }
 .table tbody th { font-weight: 600; white-space: nowrap; }
 
-/* 소속 클럽 */
+/* 산하클럽단체 */
 .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .club { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; }
 .club h2, .club h3 { font-size: 17px; }
@@ -905,7 +905,7 @@ body.popup-open .to-top, body.menu-open .to-top { display: none; }
 .story p + p { margin-top: 1.1em; }
 .story-sign { margin-top: 2em !important; text-align: right; font-family: "MaruBuri", var(--font); font-weight: 600; font-size: 17px; color: var(--ink); }
 
-/* 소속 클럽: 동별 묶음 */
+/* 산하클럽단체 카드 */
 .club-group + .club-group { margin-top: 28px; }
 .club-group .sub-title { margin-bottom: 10px; }
 .club-name { font-family: "MaruBuri", var(--font); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; margin-bottom: 8px; }
@@ -960,7 +960,7 @@ body.popup-open .to-top, body.menu-open .to-top { display: none; }
 .ct-map-title { margin-top: 40px; }
 #contact .lead { margin-top: 4px; }
 
-/* 소속 클럽: 남은 자리 '선정 중' 카드 (5차 R01) */
+/* 산하클럽단체: 남은 자리 '선정 중' 카드 (5차 R01) */
 .club-empty { border-style: dashed; background: transparent; display: flex; flex-direction: column; justify-content: center; }
 .club-empty .club-name { color: var(--ink-3); font-family: var(--font); font-weight: 500; font-size: 16px; }
 /* TOP10 대표 골프연습장: 이름 + 프로 + 대표전화 + 바로가기 */
