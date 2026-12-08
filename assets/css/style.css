@@ -992,3 +992,11 @@ body.popup-open .to-top, body.menu-open .to-top { display: none; }
 .prose .prose-h { margin: 1.6em 0 0.4em; font-size: 17px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
 .prose .prose-h:first-child { margin-top: 0; }
 .prose .prose-lead { color: var(--ink); font-weight: 600; }
+
+/* 관련 기사: 대표 이미지가 있는 기사는 글 왼쪽, 정사각형 이미지 오른쪽 (7차 R03) */
+.article.has-img { display: grid; grid-template-columns: 1fr 132px; gap: 24px; align-items: start; }
+.article-img { width: 132px; height: 132px; object-fit: cover; object-position: center top; border-radius: var(--r); background: var(--soft); }
+@media (max-width: 640px) {
+  .article.has-img { grid-template-columns: 1fr 88px; gap: 14px; }
+  .article-img { width: 88px; height: 88px; }
+}

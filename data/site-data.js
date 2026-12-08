@@ -268,7 +268,7 @@ window.SITE = {
       { region: "중계권", slot: "A", name: "에이스골프 실내연습장", phone: "02-934-1872", url: "https://naver.me/xZj6Mg3A" },
       { region: "중계권", slot: "B", name: "골프다원 실내골프연습장", phone: "02-977-1368", url: "https://naver.me/FlcFMf5B" },
       { region: "공릉권", slot: "A", name: "GDR태릉골프 실내연습장", phone: "02-975-7113", url: "https://naver.me/5Hkmvjh9" },
-      { region: "공릉권", slot: "B", name: "화랑 골프연습장(인도어)", pro: "윤성기(회장 및 대의원)", phone: "010-6391-7293",
+      { region: "공릉권", slot: "B", name: "화랑 골프연습장(인도어)", phone: "010-6391-7293",      // 프로 줄은 산하클럽단체 카드에만 (7차 R01)
         url: "https://kimcaddie.com/shop/%ED%99%94%EB%9E%91%ED%9A%8C%EA%B4%80%EA%B3%A8%ED%94%84%EC%97%B0%EC%8A%B5%EC%9E%A5-%EC%84%9C%EC%9A%B8-%EB%85%B8%EC%9B%90%EA%B5%AC-%EA%B3%B5%EB%A6%89%EB%8F%99" },
       { region: "월계권", slot: "A", name: "버디골프클럽 실내연습장", phone: "02-910-8456", url: "https://naver.me/55PVYiJN" },
       { region: "월계권", slot: "B", name: "아이두 GDR 골프아카데미 실내연습장", phone: "02-525-5651", url: "https://naver.me/xRhB40H2" },
@@ -373,20 +373,25 @@ window.SITE = {
   /* ---------------------------------------------------------------
      10. 소식 (위 메뉴 '소식' 아래 두 갈래)
      ■ 관련 기사 (articles)
-       - 제목·요약·원문 링크만 넣습니다. 기사 문장과 기사 사진은 옮기지 않습니다(저작권).
+       - 제목·요약·원문 링크만 넣습니다. 기사 문장은 옮기지 않습니다(저작권).
+       - 기사 대표 사진(image, imageAlt)은 기획자가 쓸 수 있다고 확인한 기사만 넣습니다. 목록 오른쪽에 정사각형으로 나옵니다.
        - summary 는 협회가 새로 쓴 2~3줄 요약입니다.
      ■ 협회 활동 (activities)
        - 협회가 직접 쓴 블로그·밴드 글은 body 에 전문을 옮깁니다. 아래 원문 링크가 함께 보입니다.
        - 옮길 때 빼야 할 것: 전화번호, 계좌번호, 신청자·조편성 실명 명단,
          얼굴이 알아보이는 사진(사용 동의를 받은 것만), 회원 모집 글,
          글 안에 인용한 언론사 기사(제목과 링크만 남김)
-       - kind: "blog"(글) / "video"(유튜브 퍼가기, youtube 에 영상 주소) / "link"(체육회 사진자료실 등 링크만) / "album"(사진 앨범)
+       - kind: "blog"(글) / "video"(유튜브 퍼가기, youtube 에 영상 주소) / "link"(체육회 사진자료실 등 링크만) / "article"(언론 기사 링크, '기사'로 표시) / "album"(사진 앨범)
        - 인용 기사 링크는 relatedArticle 에 { title: "기사 제목", url: "기사 주소" }로 적습니다.
        - body 가 비어 있는 blog 글은 제목과 원문 링크만 보입니다.
        - album 의 photos 는 { src: "images/gallery/파일.jpg", caption: "설명" } 처럼 넣습니다. 사용 허락을 받은 사진만.
      --------------------------------------------------------------- */
   news: {
     articles: [
+      { date: "2026-12-07", title: "가수 이태이, 신곡 '마셔 마셔'로 새 출발…노래도 골프실력도 '프로급'", outlet: "더팩트",
+        summary: "노원구골프협회 김진복 회장(가수 이태이)이 신곡 발표와 함께, 협회 운영 방향 '골프로 하나 되는 노원'과 지역 생활체육 활성화 계획을 밝힌 기사입니다.",
+        url: "https://news.tf.co.kr/read/livingculture/2397838.htm",
+        image: "images/news-2026-12-07-taei.webp", imageAlt: "기타를 든 김진복 회장(가수 이태이)" },   // 7차 R02·R03
       { date: "2025-12-10", title: "노원구골프협회 교육촌 어르신들 식사 접대", outlet: "지역연합신문",
         summary: "협회와 모아타운추진위원회가 11월 29일 월계동 벼루마을 경로당에서 어르신 200여 명께 식사를 대접했습니다.",
         url: "https://www.yonhap21.com/detail.php?number=32420" },
@@ -404,6 +409,8 @@ window.SITE = {
         url: "https://www.yonhap21.com/detail.php?number=11068&thread=14r02" }
     ],
     activities: [
+      { id: 12, date: "2026-12-07", kind: "article", title: "가수 이태이, 신곡 '마셔 마셔'로 새 출발…노래도 골프실력도 '프로급'",
+        source: "더팩트", url: "https://news.tf.co.kr/read/livingculture/2397838.htm" },   // 7차 R02
       { id: 1, date: "2023-09-14", kind: "blog", title: "함께해서 행복한 노원구골프협회 (태릉CC 월례회 후기)",
         source: "노원구골프협회 블로그", url: "https://blog.naver.com/nowongolf/223210970857",
         body: [

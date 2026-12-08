@@ -394,9 +394,8 @@
      ================================================================== */
   function slot(item, extra) {
     var empty = blank(item.name);
-    if (!empty && (!blank(item.phone) || !blank(item.pro))) {     /* 대표 골프연습장처럼 전화·바로가기가 있는 칸 */
+    if (!empty && !blank(item.phone)) {     /* 대표 골프연습장처럼 전화·바로가기가 있는 칸: 이름·대표전화·바로가기만 (7차 R01) */
       return '<li><div class="slot slot-rich"><span class="slot-name">' + esc(item.name) + "</span>" +
-        (blank(item.pro) ? "" : '<span class="slot-sub">프로 ' + esc(item.pro) + "</span>") +
         '<span class="slot-row">' + (blank(item.phone) ? "" : '<span class="slot-tel">' + telLink(item.phone) + "</span>") +
         (blank(item.url) ? "" : N.ext(item.url, "바로가기", "slot-go")) + "</span></div></li>";
     }
@@ -524,10 +523,12 @@
       '<section class="section"><div class="wrap narrow">' +
       (list.length
         ? '<ul class="article-list">' + list.map(function (a) {
-            return '<li class="article"><p class="article-meta"><span>' + noticeDate(a.date) + "</span><span>" + esc(a.outlet) + "</span></p>" +
+            var hasImg = !blank(a.image);
+            return '<li class="article' + (hasImg ? " has-img" : "") + '"><div class="article-body"><p class="article-meta"><span>' + noticeDate(a.date) + "</span><span>" + esc(a.outlet) + "</span></p>" +
               '<h2 class="article-title">' + esc(a.title) + "</h2>" +
               (blank(a.summary) ? "" : '<p class="article-sum">' + esc(a.summary) + "</p>") +
-              (blank(a.url) ? "" : N.ext(a.url, "원문 보기", "text-link")) + "</li>";
+              (blank(a.url) ? "" : N.ext(a.url, "원문 보기", "text-link")) + "</div>" +
+              (hasImg ? '<img class="article-img" src="' + esc(a.image) + '" alt="' + esc(a.imageAlt || "") + '" loading="lazy" width="400" height="400">' : "") + "</li>";
           }).join("") + "</ul>"
         : '<p class="empty">기사를 모으고 있습니다.</p>') +
       "</div></section>";
@@ -536,7 +537,7 @@
   /* ==================================================================
      소식 — 협회 활동 (블로그 글 전문 · 영상 · 체육회 링크 · 사진 앨범)
      ================================================================== */
-  var KIND = { blog: "글", video: "영상", link: "사진자료실", album: "사진 앨범" };
+  var KIND = { blog: "글", video: "영상", link: "사진자료실", article: "기사", album: "사진 앨범" };
   function ytId(u) {
     var m = /(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/.exec(String(u || ""));
     return m ? m[1] : "";
