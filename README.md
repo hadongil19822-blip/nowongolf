@@ -18,7 +18,8 @@ tests/test.js         ← 날짜·클럽 현황 계산 시험 (node tests/test.j
 
 ## 지금 배포 상태
 - 주소: https://nowongolf.or.kr/
-- 확인용 배포입니다. 모든 페이지에 `<meta name="robots" content="noindex">` 가 들어 있어 검색에 잡히지 않습니다. 정식 공개 때 각 HTML 파일에서 그 한 줄을 지우세요.
+- 검색 공개 (2026-12-11, 8차 요청): 본 페이지의 noindex 를 뺐고, 네이버·구글 소유 확인 태그(index.html), `robots.txt`, `sitemap.xml`, 페이지별 canonical·og:url 을 넣었습니다. 옛 주소로 넘기는 빈 페이지(clubs·contact·join·login·community·profile)에만 noindex 가 남아 있습니다.
+- 각 HTML 원본에 메뉴 링크와 제목·소개 한 줄(`seo-static`)이 들어 있습니다. 자바스크립트가 켜진 화면에서는 숨기고 화면은 JS 가 그립니다.
 - `data/site-data.js` 의 `[임시 …]` 값도 정식 공개 전에 정리합니다.
 - 도메인: `nowongolf.or.kr` (가비아에서 구입, 2026-12-03 연결). 가비아 DNS에 A 레코드 4개(@ → 185.199.108.153 / 109 / 110 / 111)와 CNAME 1개(www → hadongil19822-blip.github.io.)가 있고, 저장소의 `CNAME` 파일에 도메인이 적혀 있습니다. `CNAME` 파일을 지우면 연결이 끊깁니다.
 - 주소가 바뀌면 각 HTML 의 `og:image` 주소도 함께 바꿉니다.

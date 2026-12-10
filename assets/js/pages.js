@@ -353,7 +353,7 @@
     var president = heads.filter(function (o) { return o.role === "회장"; })[0];
     var others = heads.filter(function (o) { return o !== president; });
     var left = byRole(orgPeople("임원")).map(function (g) { return orgBox(g, g[0].team || g[0].role); }).join("");
-    var right = orgBox(orgPeople("사무국"), "사무국") + orgBox(orgPeople("감사"), "감사") + orgBox(orgPeople("경기"), "경기");
+    var right = orgBox(orgPeople("사무국"), "사무국") + orgBox(orgPeople("감사"), "감사") + orgBox(orgPeople("경기"), "위원장");
     var all = (S.organization || []);
     var vacant = all.filter(function (o) { return blank(o.name); }).length;
     var names = [];                                     /* 두 자리를 맡은 사람은 한 번만 셈 */
@@ -514,6 +514,14 @@
   /* ==================================================================
      소식 — 관련 기사 (제목·요약·원문 링크만)
      ================================================================== */
+  /* 글 상세(?id=)는 같은 HTML 을 쓰므로 대표 주소를 id 까지 포함해 바꿈 (8차 R05) */
+  function setCanonical() {
+    var l = document.querySelector('link[rel="canonical"]'), o = document.querySelector('meta[property="og:url"]');
+    if (!l) return;
+    var u = new URL(location.pathname.split("/").pop() + location.search, l.href).href;
+    l.href = u;
+    if (o) o.setAttribute("content", u);
+  }
   function byDateDesc(a, b) { return String(b.date).localeCompare(String(a.date)); }
   function renderNews() {
     var qid = new URLSearchParams(location.search).get("id");
@@ -583,7 +591,7 @@
         (a ? body : "<p>주소가 바뀌었거나 지워진 글입니다.</p>") +
         (a && !blank(origin) ? '<p class="source"><span class="source-k">원문</span> ' + esc(a.source || "") + " (" + esc(a.date) + ") " + N.ext(origin, "원문 보기", "source-link") + "</p>" : "") +
         '<p class="btn-row"><a class="btn btn-outline" href="activities.html">협회 활동 목록으로</a></p></div></section>';
-      if (a) document.title = a.title + " | " + A.name;
+      if (a) { document.title = a.title + " | " + A.name; setCanonical(); }
       main.querySelectorAll(".gallery-item").forEach(function (b) {
         b.addEventListener("click", function () { var p = a.photos[+b.getAttribute("data-i")]; N.openLightbox(p.src, p.caption, b); });
       });
@@ -616,7 +624,7 @@
         '<section class="section"><div class="wrap narrow prose">' +
         (n ? (n.body || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") : "<p>주소가 바뀌었거나 지워진 공지입니다.</p>") +
         '<p class="btn-row"><a class="btn btn-outline" href="notice.html">공지 목록으로</a></p></div></section>';
-      if (n) document.title = n.title + " | " + A.name;
+      if (n) { document.title = n.title + " | " + A.name; setCanonical(); }
       return;
     }
     main.innerHTML = N.pageHead("공지사항", "협회가 알려 드리는 소식입니다", "", "notice") +

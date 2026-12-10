@@ -1000,3 +1000,8 @@ body.popup-open .to-top, body.menu-open .to-top { display: none; }
   .article.has-img { grid-template-columns: 1fr 88px; gap: 14px; }
   .article-img { width: 88px; height: 88px; }
 }
+
+/* 검색 로봇용 기본 글·메뉴 (8차 R07). 자바스크립트가 켜진 화면에서는 숨기고 화면은 JS 가 그림 */
+.js .seo-static { display: none; }
+.seo-static { max-width: 720px; margin: 0 auto; padding: 24px 20px; }
+.seo-static ul ul { padding-left: 16px; }
